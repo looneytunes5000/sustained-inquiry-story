@@ -117,21 +117,23 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       },
       recordQuiz: (qid, selected, isCorrect) => {
         void api.quiz(email.current, qid, selected, isCorrect);
-        setState(
-          (s) =>
-            s && {
-              ...s,
-              quiz: {
-                ...s.quiz,
-                [qid]: {
-                  // first attempt's correctness is what the dashboard aggregates
-                  selected_option: selected,
-                  is_correct: s.quiz[qid]?.is_correct || isCorrect,
-                  attempts: (s.quiz[qid]?.attempts ?? 0) + 1,
-                },
+        setState((s) => {
+          if (!s) return s;
+          const prev = s.quiz[qid];
+          return {
+            ...s,
+            quiz: {
+              ...s.quiz,
+              [qid]: {
+                selected_option: selected,
+                // First attempt decides the score permanently: later clicks and
+                // retries must never erase credit already earned, nor create it.
+                is_correct: prev ? prev.is_correct : isCorrect,
+                attempts: (prev?.attempts ?? 0) + 1,
               },
             },
-        );
+          };
+        });
       },
     }),
     [ready, config, state, applyState, forget],

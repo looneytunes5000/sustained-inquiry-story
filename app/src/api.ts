@@ -10,7 +10,14 @@ export interface TraineeState {
 
 export interface AppConfig {
   session: { title: string; date: string; time: string; venue: string; deadline: string };
-  video: { enabled: boolean };
+  /* The whole video block comes through api/config.php (api/index.php passes it
+     verbatim): flipping enabled swaps S1's written scenarios for the real clip
+     without touching the SPA. */
+  video: {
+    enabled: boolean;
+    url?: string;
+    captions_url?: string;
+  };
   seed_enabled: boolean;
 }
 

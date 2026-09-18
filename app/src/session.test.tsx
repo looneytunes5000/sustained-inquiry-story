@@ -1,6 +1,7 @@
 import { renderHook, act } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { useAutosave } from "./session";
+import { SessionProvider, useSession, useAutosave } from "./session";
+import { firstAttemptScore } from "./quiz";
 
 vi.mock("./api", () => ({
   api: {
@@ -27,6 +28,29 @@ vi.mock("./api", () => ({
     },
   },
 }));
+
+describe("recordQuiz — first-attempt semantics", () => {
+  it("freezes first-attempt correctness across retries and stray clicks", async () => {
+    const { result } = renderHook(() => useSession(), { wrapper: SessionProvider });
+    await act(async () => {
+      await result.current.enter("T", "t@x.com", "");
+    });
+
+    // First attempt wrong, retry correct → the question must NOT earn credit.
+    act(() => result.current.recordQuiz(1, "A", false));
+    act(() => result.current.recordQuiz(1, "B", true));
+    expect(result.current.quiz["1"].is_correct).toBe(false);
+    expect(result.current.quiz["1"].attempts).toBe(2);
+
+    // First attempt right, then a stray extra click → credit must be kept.
+    act(() => result.current.recordQuiz(2, "B", true));
+    act(() => result.current.recordQuiz(2, "A", false));
+    expect(result.current.quiz["2"].is_correct).toBe(true);
+    expect(result.current.quiz["2"].attempts).toBe(2);
+
+    expect(firstAttemptScore(result.current.quiz)).toBe(1);
+  });
+});
 
 describe("useAutosave", () => {
   beforeEach(() => vi.useFakeTimers());

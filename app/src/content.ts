@@ -25,15 +25,42 @@ export const REQUIRED_SECTIONS: SectionId[] = [1, 2, 4, 6];
 
 export const LANDING = {
   title: "Sustained Inquiry: Pre-Session Prep",
+  /* Spec §4-S0 intro, with the section count aligned to what actually ships in
+     this build (the spec's "all 6 sections" assumed S3 + S5, which are phase 2). */
   intro:
-    "In our upcoming session, we'll practice designing inquiry-driven projects. This pre-work will introduce the key concept — Sustained Inquiry — so we can spend our live time practicing, not lecturing. Please complete all 6 sections before the session.",
+    "In our upcoming session, we'll practice designing inquiry-driven projects. This pre-work will introduce the key concept — Sustained Inquiry — so we can spend our live time practicing, not lecturing. Please complete the 4 core sections before the session — 2 further sections arrive in a later phase.",
   timeEstimate: "approx. 30–40 minutes",
 };
 
+/* S1 provocation. Spec §4-S1 allows a text-based scenario comparison while the
+   video does not exist yet (Appendix A), which is what ships here. Flip
+   video.enabled in api/config.php to swap in the real clip. Both scenario
+   texts are verbatim from Appendix A. */
+export const PROVOCATION = {
+  framing:
+    "Two teachers, the same topic — structural engineering. Read both scenarios, then answer the reflection below.",
+  scenarios: [
+    {
+      id: "a",
+      label: "Scenario A",
+      title: "Lecture, then project",
+      body: "Mr. Tan teaches a module on structural engineering. He lectures for 2 weeks on load-bearing principles, then assigns students to build a model bridge based on a fixed set of instructions. Students follow the steps, submit their bridge, and receive a grade.",
+      tone: "muted" as const,
+    },
+    {
+      id: "b",
+      label: "Scenario B",
+      title: "A genuine inquiry cycle",
+      body: "Ms. Lee teaches the same topic. She starts by showing students a video of a real bridge collapse and asks: 'What questions come to mind?' Students generate questions, investigate load-bearing principles to answer them, build a prototype, test it to failure, discover new problems, and revise their design — repeating this cycle twice before their final presentation.",
+      tone: "accent" as const,
+    },
+  ],
+};
+
+/* S1 stub copy: config.php's video.label / video.hint are authoritative and
+   reach the frontend via GET /api/config; these are only the offline fallback
+   for when that request fails, so the section never renders blank. */
 export const S1 = {
-  videoStubLabel: "Provocation video — coming soon",
-  videoStubHint:
-    "A short clip contrasting a traditional lecture-then-project approach with a genuine inquiry cycle will play here. The reflection below is ready either way.",
   reflectionPrompt:
     "What differences did you notice between the two approaches? (2-3 sentences)",
   reflectionField: "reflection_video",
@@ -125,6 +152,48 @@ export const DISCIPLINES: { id: Discipline; label: string }[] = [
   { id: "design", label: "Design" },
   { id: "hospitality", label: "Hospitality" },
 ];
+
+/* Landing asks for a subject area and promises it tailors the examples; this is
+   the mapping that keeps that promise. Free text is matched against the labels
+   and ids first, then against common VTC subject words. */
+const DISCIPLINE_ALIASES: Record<Discipline, string[]> = {
+  engineering: [
+    "engineering", "mechanical", "electrical", "civil", "building services", "construction",
+    "cad", "workshop", "infrastructure", "manufacturing", "installation",
+  ],
+  business: [
+    "business", "marketing", "accounting", "management", "commerce", "finance", "retail",
+    "sales", "administration", "human resources", "logistics", "secretarial",
+  ],
+  health: [
+    "health", "nursing", "medical", "dental", "pharmacy", "pharmac", "anatomy", "physiology",
+    "clinical", "patient", "therapy", "nutrition", "dietetics", "biomedical",
+  ],
+  it: [
+    "it", "information technology", "computing", "computer", "software", "ict", "cyber",
+    "web", "programming", "database", "network", "systems", "application development",
+  ],
+  design: [
+    "design", "visual communication", "graphic", "product design", "fashion", "interior",
+    "animation", "illustration",
+  ],
+  hospitality: [
+    "hospitality", "hotel", "tourism", "food and beverage", "f&b", "culinary", "catering",
+    "front office", "guest", "housekeeping", "restaurant", "travel", "airline",
+  ],
+};
+
+export function disciplineFromSubject(subject: string | null | undefined): Discipline | null {
+  const s = (subject ?? "").trim().toLowerCase();
+  if (!s) return null;
+  for (const d of DISCIPLINES) {
+    if (d.id === s || d.label.toLowerCase() === s) return d.id;
+  }
+  for (const [id, aliases] of Object.entries(DISCIPLINE_ALIASES) as [Discipline, string[]][]) {
+    if (aliases.some((a) => s.includes(a))) return id;
+  }
+  return null;
+}
 
 /* Appendix B (spec Table 4) + stage-consistent extensions: one example
    per node per discipline, so every node visit shows a vocational example. */

@@ -7,3 +7,5 @@ api/data/
 spec_extract.txt
 spec_tables.txt
 pbl-resources-full.png
+# verification screenshots (demo/QA artifacts, not source)
+[0-9][0-9]-*.png

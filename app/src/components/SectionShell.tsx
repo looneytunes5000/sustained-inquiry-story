@@ -48,7 +48,7 @@ export default function SectionShell({
       <header className="mb-6 flex items-start gap-4">
         <CheckBadge done={isComplete(id)} size={34} className="mt-1" />
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-deep">
             {section.kicker}
           </p>
           <h1
@@ -77,7 +77,7 @@ export default function SectionShell({
           type="button"
           disabled={!canContinue}
           onClick={handleContinue}
-          className="inline-flex items-center gap-2 rounded-xl bg-teal px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-teal-deep disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-2 rounded-xl bg-teal-deep px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-plum disabled:cursor-not-allowed disabled:opacity-40"
         >
           {continueLabel} <ArrowRight size={16} />
         </button>

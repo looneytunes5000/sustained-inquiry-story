@@ -13,7 +13,9 @@
   --color-plum: #5d2a3c;         /* headings, emphasis */
   --color-maroon: #6b2737;
   --color-orange: #e58a3c;       /* accents, highlights */
+  --color-orange-deep: #9d4e0f;  /* AA (4.5:1) orange text on cream */
   --color-moss: #4f9d5d;         /* check badges, success */
+  --color-moss-deep: #357247;    /* AA (4.5:1) moss text on cream */
   --color-blush: #f3d9c4;        /* subtle fills */
 
   --font-display: "Fraunces Variable", Georgia, serif;
@@ -45,4 +47,12 @@ h1, h2, h3, .font-display {
   nav, .no-print { display: none !important; }
   html, body { background: white !important; }
   .print-summary { border: 1px solid #ccc; padding: 1.5rem; }
+}
+
+/* S7 refinement (Task 11): keep the printed summary flat, single-column,
+   and fully drawn (no half-finished stroke animation on paper). */
+@media print {
+  .print-summary { border-radius: 0; box-shadow: none; }
+  .done-draw-circle,
+  .done-draw-check { animation: none !important; stroke-dashoffset: 0 !important; }
 }

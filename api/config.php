@@ -20,7 +20,10 @@ $CONFIG = [
         'deadline' => 'TBC',   // shown as "Complete this before …"
     ],
     'video' => [
-        'enabled'      => false,  // flip to true + set url when the real video arrives
+        // While disabled, S1 shows the two written scenarios from spec Appendix A
+        // instead — no placeholder video, and the reflection always has something
+        // real to respond to. Set enabled=true + url + captions_url to swap in the clip.
+        'enabled'      => false,
         'url'          => '',
         'captions_url' => '',
     ],

@@ -76,7 +76,8 @@ One port serves everything at http://127.0.0.1:8090 — no internet needed
 3. Upload `app/dist/*` as the webroot (or subfolder) + the `api/` folder beside it.
 4. Ask IT to enable `mod_rewrite` (see `api/.htaccess`), or map `/api` to `api/index.php`.
 5. When the real provocation video exists: set `video.enabled=true` + `video.url`
-   (+ captions) in `api/config.php`.
+   (+ captions) in `api/config.php` — S1 swaps its written scenario comparison
+   (spec Appendix A) for the player automatically.
 
 ## Content editing guide
 

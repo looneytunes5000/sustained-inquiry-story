@@ -40,7 +40,7 @@ match (true) {
     $path === '/config' && $method === 'GET'
         => json_out(['ok' => true, 'config' => [
             'session' => $CONFIG['session'],
-            'video' => ['enabled' => $CONFIG['video']['enabled']],
+            'video' => $CONFIG['video'], // enabled + url + captions_url (S1 swaps its stub when enabled)
             'seed_enabled' => $CONFIG['seed_enabled'],
         ]]),
 
