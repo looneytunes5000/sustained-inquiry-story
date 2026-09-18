@@ -1,0 +1,15 @@
+# Production Apache config. Docroot layout on the VTC server:
+#   docroot/index.php        (app/dist/index.php)
+#   docroot/assets/...       (app/dist/assets)
+#   docroot/api/...          (this folder)
+# Adjust RewriteBase with IT if the app lives in a subdirectory.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # API: route everything under /api to the PHP front controller
+  RewriteRule ^api/index\.php$ - [L]
+  RewriteRule ^api(/.*)?$ api/index.php [L]
+  # SPA fallback for everything else
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} !^/api/
+  RewriteRule . index.html [L]
+</IfModule>
