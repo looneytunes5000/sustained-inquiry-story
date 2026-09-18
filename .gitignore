@@ -1,0 +1,9 @@
+node_modules/
+dist/
+tools/php/
+api/data/
+*.db
+.playwright-mcp/
+spec_extract.txt
+spec_tables.txt
+pbl-resources-full.png
