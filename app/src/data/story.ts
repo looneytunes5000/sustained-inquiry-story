@@ -1,0 +1,55 @@
+/* Pure story logic — no React, no DOM. Keeping the reveal schedule and lock
+   rules here lets them be tested against the manifest directly. */
+
+import {
+  NTK_QUESTIONS,
+  STORY_SCENES,
+  type NtkQuestion,
+  type SceneId,
+} from "./story-manifest";
+
+export interface WallCard extends NtkQuestion {
+  revealedAt: SceneId;
+}
+
+const SCENE_IDS: SceneId[] = [1, 2, 3, 4, 5, 6];
+
+/** Applied patches are cumulative only up to `scene`, never beyond it, so
+ *  jumping back shows exactly the same wall as watching forwards. */
+export function cardsAtScene(scene: SceneId): WallCard[] {
+  const revealed: Record<string, WallCard> = {};
+  for (const s of STORY_SCENES) {
+    if (s.id > scene) break;
+    for (const [id, patch] of Object.entries(s.reveals)) {
+      const base = NTK_QUESTIONS.find((q) => q.id === id);
+      if (!base) continue;
+      revealed[id] = {
+        ...(revealed[id] ?? { ...base, revealedAt: s.id }),
+        ...patch,
+      };
+    }
+  }
+  return Object.values(revealed);
+}
+
+export function isSceneUnlocked(scene: SceneId, furthest: SceneId): boolean {
+  return scene <= furthest;
+}
+
+export function nextScene(scene: SceneId): SceneId | null {
+  return scene < 6 ? ((scene + 1) as SceneId) : null;
+}
+
+const clampScene = (n: number): SceneId => Math.min(Math.max(n, 1), 6) as SceneId;
+
+/** Furthest reached, read from the generic responses store. The DB column is an
+ *  integer and 0 is not a real section, so ["0"] is the story's reserved slot. */
+export function furthestFromResponses(
+  responses: Record<string, Record<string, string>>,
+): SceneId {
+  const raw = responses["0"]?.story_furthest;
+  const n = Number.parseInt(raw ?? "", 10);
+  return Number.isFinite(n) ? clampScene(n) : 1;
+}
+
+export { SCENE_IDS };
