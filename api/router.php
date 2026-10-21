@@ -18,7 +18,8 @@ if ($path !== '/' && is_file($static)) {
         'svg' => 'image/svg+xml', 'png' => 'image/png', 'jpg' => 'image/jpeg',
         'jpeg' => 'image/jpeg', 'webp' => 'image/webp', 'ico' => 'image/x-icon',
         'json' => 'application/json', 'map' => 'application/json',
-        'mp4' => 'video/mp4', 'vtt' => 'text/vtt', 'txt' => 'text/plain',
+        'mp4' => 'video/mp4', 'mp3' => 'audio/mpeg', 'vtt' => 'text/vtt',
+        'txt' => 'text/plain',
     ];
     $ext = strtolower(pathinfo($static, PATHINFO_EXTENSION));
     header('Content-Type: ' . ($types[$ext] ?? 'application/octet-stream'));
