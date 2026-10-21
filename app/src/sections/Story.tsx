@@ -50,7 +50,9 @@ export default function Story() {
       if (id <= furthestRef.current) return;
       furthestRef.current = id;
       setFurthest(id);
-      void saveResponse(0, STORY_FIELD, String(id));
+      // Story-only failure is swallowed: persistence is best-effort, session
+      // state stays correct either way, and the screen must not surface it.
+      saveResponse(0, STORY_FIELD, String(id)).catch(() => {});
     },
     [saveResponse],
   );
@@ -84,10 +86,12 @@ export default function Story() {
 
   // Start each scene's audio once in the playing phase. audio.play changes
   // identity when the <audio> node mounts, so this re-fires and actually plays.
+  // audio.nonce covers Retry: the bump re-binds the element and swaps the src,
+  // and this effect re-invokes play() so playback resumes on the same scene.
   useEffect(() => {
     if (phase === "playing") void audio.play();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, phase, audio.play]);
+  }, [scene, phase, audio.play, audio.nonce]);
 
   useEffect(() => {
     setLockedHint(null);
@@ -99,10 +103,16 @@ export default function Story() {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
+      // Ctrl/Cmd/Alt combos keep their browser meanings (copy, mute, history).
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "ArrowRight") {
+        // Arrows double as the timeline rail's navigation keys when a chip has
+        // focus — without preventDefault they also scroll the rail.
+        e.preventDefault();
         const next = nextScene(scene);
         if (next) goTo(next);
       } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
         if (scene > 1) goTo((scene - 1) as SceneId);
       } else if (e.key === " ") {
         e.preventDefault();

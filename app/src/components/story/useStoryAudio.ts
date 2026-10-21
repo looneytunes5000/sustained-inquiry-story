@@ -67,19 +67,25 @@ export function useStoryAudio(src: string) {
 
   const play = useCallback(async () => {
     if (!element) return;
+    // Optimistic: jsdom's stubbed play() fires no "play" event, so state
+    // would otherwise never flip. A rejection (autoplay policy — the Begin
+    // gate's gesture normally prevents it, and it is not a load failure)
+    // rolls the flag back so the button cannot claim a stalled track.
+    setPlaying(true);
     try {
       const p = element.play();
       // jsdom's play() returns undefined rather than a promise; only await
       // genuinely thenable results so tests never hang.
       if (p && typeof p.then === "function") await p;
     } catch {
-      // Autoplay policy — the Begin gate's gesture normally prevents this.
-      // Not a load failure, so it must not raise the error block.
+      setPlaying(false);
     }
   }, [element]);
 
   const pause = useCallback(() => {
-    element?.pause();
+    if (!element) return;
+    element.pause();
+    setPlaying(false);
   }, [element]);
 
   const replay = useCallback(() => {
@@ -110,5 +116,8 @@ export function useStoryAudio(src: string) {
     setNonce((n) => n + 1);
   }, []);
 
-  return { el, playing, muted, elapsed, duration, error, play, pause, replay, toggleMute, onEnded, retry };
+  /* `nonce` is the retry counter: it changes when a retry rebinds the element
+     and swaps the src, so containers can re-trigger playback after a failed
+     load. */
+  return { el, playing, muted, elapsed, duration, error, nonce, play, pause, replay, toggleMute, onEnded, retry };
 }
