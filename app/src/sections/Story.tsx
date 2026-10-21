@@ -144,7 +144,7 @@ export default function Story() {
   if (!user) return <Navigate to="/" replace state={{ from: "/story" }} />;
 
   return (
-    <main className="min-h-screen bg-cream">
+    <main className="story-paper min-h-screen">
       <header className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         <button
           type="button"

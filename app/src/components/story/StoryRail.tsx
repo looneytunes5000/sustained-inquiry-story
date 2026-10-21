@@ -50,7 +50,7 @@ export default function StoryRail({ scene }: { scene: SceneId }) {
         {cards.map((q, i) => (
           <article
             key={q.id}
-            className="rounded-md border border-note-edge bg-note p-3 shadow-sm"
+            className="story-note rounded-md border border-note-edge bg-note p-3 shadow-sm"
             style={{ rotate: `${i % 2 === 0 ? -1.2 : 1.1}deg` }}
           >
             <div className="flex items-center justify-between gap-2">
