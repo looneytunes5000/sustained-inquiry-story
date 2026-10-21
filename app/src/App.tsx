@@ -8,6 +8,7 @@ import Cycle from "./sections/Cycle";
 import Quiz from "./sections/Quiz";
 import Module from "./sections/Module";
 import Done from "./sections/Done";
+import Story from "./sections/Story";
 import Admin from "./admin/Admin";
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/story" element={<Story />} />
           <Route element={<AppShell />}>
             <Route path="/section/1" element={<Video />} />
             <Route path="/section/2" element={<Cycle />} />

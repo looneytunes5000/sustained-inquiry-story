@@ -277,6 +277,31 @@ export default function Landing() {
               </button>
             </form>
           )}
+
+          {user ? (
+            <section
+              aria-label="The Story"
+              className="mt-6 max-w-xl rounded-2xl border border-note-edge bg-note p-6 shadow-sm sm:p-8"
+            >
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-deep">
+                Optional · 2 minutes
+              </p>
+              <h2 className="mt-2 font-display text-2xl text-plum">
+                Would you let your brother swim there?
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-ink">
+                Watch a class work one big question through six scenes — and watch their
+                questions change as they go.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate("/story")}
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-teal-deep px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-deep/90"
+              >
+                Open the story <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            </section>
+          ) : null}
         </motion.div>
 
         {/* Right third — cream-deep diagonal panel with the check-badge motif */}
