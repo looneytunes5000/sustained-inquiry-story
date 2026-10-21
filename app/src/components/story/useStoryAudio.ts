@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 /**
  * One HTMLAudioElement per mounted story screen, bound through the returned
- * ref (the screen renders an <audio> into it). `src` changes swap the track
- * and restart playback. `error` is driven only by the media element's own
- * error event — a rejected play() is the autoplay policy, which the Begin
- * gate's gesture already satisfies, so it must not be mistaken for a broken
+ * callback ref (the screen renders <audio ref={audio.el}>). The element is
+ * tracked in state, so if the node is ever swapped React re-runs the bind
+ * effect and the new element gets the src and listeners the old one had.
+ * `src` changes pause and swap the track; the hook never calls play() — the
+ * container drives playback (the Begin gate's gesture starts it).
+ * `error` is driven only by the media element's own error event — a rejected
+ * play() is the autoplay policy, so it must not be mistaken for a broken
  * file. `retry` bumps a nonce so the same URL is re-requested.
  */
 export function useStoryAudio(src: string) {
-  const el = useRef<HTMLAudioElement | null>(null);
+  const [element, setElement] = useState<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -17,51 +20,55 @@ export function useStoryAudio(src: string) {
   const [error, setError] = useState(false);
   const [nonce, setNonce] = useState(0); // bump to re-fetch the same file
 
-  useEffect(() => {
-    const audio = el.current;
-    if (!audio) return;
+  // Callback ref so the hook learns of the node (and any replacement of it)
+  // as a state change, not a silent ref write.
+  const el = useCallback((node: HTMLAudioElement | null) => setElement(node), []);
 
-    const onTime = () => setElapsed(audio.currentTime);
-    const onDur = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+  useEffect(() => {
+    if (!element) return;
+
+    const onTime = () => setElapsed(element.currentTime);
+    const onDur = () => setDuration(Number.isFinite(element.duration) ? element.duration : 0);
     const onPlay = () => setPlaying(true);
     const onPause = () => setPlaying(false);
     const onErr = () => setError(true);
     const onLoaded = () => setError(false);
 
-    audio.addEventListener("timeupdate", onTime);
-    audio.addEventListener("durationchange", onDur);
-    audio.addEventListener("play", onPlay);
-    audio.addEventListener("pause", onPause);
-    audio.addEventListener("error", onErr);
-    audio.addEventListener("loadeddata", onLoaded);
+    element.addEventListener("timeupdate", onTime);
+    element.addEventListener("durationchange", onDur);
+    element.addEventListener("play", onPlay);
+    element.addEventListener("pause", onPause);
+    element.addEventListener("error", onErr);
+    element.addEventListener("loadeddata", onLoaded);
 
-    audio.preload = "auto";
-    audio.src = `${src}?v=${nonce}`;
+    element.preload = "auto";
+    element.src = `${src}?v=${nonce}`;
 
     setElapsed(0);
     setDuration(0);
     setPlaying(false);
     setError(false);
 
-    // Unmount must stop sound: a detached element keeps playing otherwise.
-    // The element itself is owned by React's ref, so it is left in place.
+    // Unmount / rebind must stop sound: a detached element keeps playing
+    // otherwise. The node itself is owned by React's ref, so it is left in
+    // place (removeAttribute rather than src = "", which would re-resolve to
+    // the document URL in real browsers).
     return () => {
-      audio.pause();
-      audio.removeAttribute("src");
-      audio.removeEventListener("timeupdate", onTime);
-      audio.removeEventListener("durationchange", onDur);
-      audio.removeEventListener("play", onPlay);
-      audio.removeEventListener("pause", onPause);
-      audio.removeEventListener("error", onErr);
-      audio.removeEventListener("loadeddata", onLoaded);
+      element.pause();
+      element.removeAttribute("src");
+      element.removeEventListener("timeupdate", onTime);
+      element.removeEventListener("durationchange", onDur);
+      element.removeEventListener("play", onPlay);
+      element.removeEventListener("pause", onPause);
+      element.removeEventListener("error", onErr);
+      element.removeEventListener("loadeddata", onLoaded);
     };
-  }, [src, nonce]);
+  }, [element, src, nonce]);
 
   const play = useCallback(async () => {
-    const audio = el.current;
-    if (!audio) return;
+    if (!element) return;
     try {
-      const p = audio.play();
+      const p = element.play();
       // jsdom's play() returns undefined rather than a promise; only await
       // genuinely thenable results so tests never hang.
       if (p && typeof p.then === "function") await p;
@@ -69,33 +76,35 @@ export function useStoryAudio(src: string) {
       // Autoplay policy — the Begin gate's gesture normally prevents this.
       // Not a load failure, so it must not raise the error block.
     }
-  }, []);
+  }, [element]);
 
   const pause = useCallback(() => {
-    el.current?.pause();
-  }, []);
+    element?.pause();
+  }, [element]);
 
   const replay = useCallback(() => {
-    const audio = el.current;
-    if (!audio) return;
-    audio.currentTime = 0;
+    if (!element) return;
+    element.currentTime = 0;
     void play();
-  }, [play]);
+  }, [element, play]);
 
   const toggleMute = useCallback(() => {
-    const audio = el.current;
-    if (!audio) return;
-    audio.muted = !audio.muted;
-    setMuted(audio.muted);
-  }, []);
+    if (!element) return;
+    element.muted = !element.muted;
+    setMuted(element.muted);
+  }, [element]);
 
-  const onEnded = useCallback((cb: () => void) => {
-    const audio = el.current;
-    if (!audio) return () => {};
-    const handler = () => cb();
-    audio.addEventListener("ended", handler);
-    return () => audio.removeEventListener("ended", handler);
-  }, []);
+  // Re-registers whenever the element identity changes, so an <audio> swap
+  // cannot silently drop the ended listener.
+  const onEnded = useCallback(
+    (cb: () => void) => {
+      if (!element) return () => {};
+      const handler = () => cb();
+      element.addEventListener("ended", handler);
+      return () => element.removeEventListener("ended", handler);
+    },
+    [element],
+  );
 
   const retry = useCallback(() => {
     setNonce((n) => n + 1);
