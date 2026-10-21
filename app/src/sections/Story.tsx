@@ -1,15 +1,124 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useSession } from "../session";
+import { STORY_SCENES, type SceneId } from "../data/story-manifest";
+import { furthestFromResponses, isSceneUnlocked, nextScene } from "../data/story";
+import StoryBegin from "../components/story/StoryBegin";
+import StoryTimeline from "../components/story/StoryTimeline";
+import StoryStage from "../components/story/StoryStage";
+import StoryRail from "../components/story/StoryRail";
+import StoryPlayer from "../components/story/StoryPlayer";
+import StoryEndCard from "../components/story/StoryEndCard";
+import { useStoryAudio } from "../components/story/useStoryAudio";
+
+const ease = { duration: 0.25, ease: "easeOut" as const };
+const STORY_FIELD = "story_furthest";
 
 /**
  * /story — full-screen visual story. Deliberately outside AppShell: no app nav
  * during playback. Requires an entered session so furthest-scene persists
  * server-side; deep links without one bounce to the landing page.
+ *
+ * Phase machine: begin (gesture gate) → playing → ended (end card). The hook
+ * never calls play() itself — the Begin click is the user gesture, and every
+ * scene change re-triggers play() from here.
  */
 export default function Story() {
-  const { ready, user } = useSession();
+  const { ready, user, responses, saveResponse } = useSession();
   const navigate = useNavigate();
+  const reduced = useReducedMotion();
+
+  const savedFurthest = useMemo(() => furthestFromResponses(responses), [responses]);
+  const [furthest, setFurthest] = useState<SceneId>(savedFurthest);
+  const [phase, setPhase] = useState<"begin" | "playing" | "ended">("begin");
+  const [scene, setScene] = useState<SceneId>(savedFurthest);
+  const [captions, setCaptions] = useState(false);
+  const [lockedHint, setLockedHint] = useState<SceneId | null>(null);
+
+  const sceneDef = STORY_SCENES[scene - 1];
+  const audio = useStoryAudio(sceneDef.audio);
+
+  // Furthest reached is monotonic: revisiting an earlier scene never relocks.
+  // A ref (not the state) drives the comparison so the ended callback never
+  // acts on a stale furthest, and saveResponse stays out of state updaters.
+  const furthestRef = useRef(furthest);
+  furthestRef.current = furthest;
+  const reach = useCallback(
+    (id: SceneId) => {
+      if (id <= furthestRef.current) return;
+      furthestRef.current = id;
+      setFurthest(id);
+      void saveResponse(0, STORY_FIELD, String(id));
+    },
+    [saveResponse],
+  );
+
+  const goTo = useCallback(
+    (id: SceneId) => {
+      if (!isSceneUnlocked(id, furthest)) {
+        setLockedHint(id);
+        return;
+      }
+      setLockedHint(null);
+      setScene(id);
+    },
+    [furthest],
+  );
+
+  // Advance when the narration ends; stop at the end card.
+  useEffect(() => {
+    return audio.onEnded(() => {
+      const next = nextScene(scene);
+      if (next) {
+        setScene(next);
+        reach(next);
+      } else {
+        setPhase("ended");
+      }
+    });
+    // re-register whenever the scene (and therefore the track) changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene, audio.onEnded]);
+
+  // Start each scene's audio once in the playing phase. audio.play changes
+  // identity when the <audio> node mounts, so this re-fires and actually plays.
+  useEffect(() => {
+    if (phase === "playing") void audio.play();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene, phase, audio.play]);
+
+  useEffect(() => {
+    setLockedHint(null);
+  }, [scene]);
+
+  // Keyboard: Left/Right scene, Space play, C captions, M mute, Esc exit.
+  useEffect(() => {
+    if (phase !== "playing") return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") {
+        const next = nextScene(scene);
+        if (next) goTo(next);
+      } else if (e.key === "ArrowLeft") {
+        if (scene > 1) goTo((scene - 1) as SceneId);
+      } else if (e.key === " ") {
+        e.preventDefault();
+        if (audio.playing) audio.pause();
+        else void audio.play();
+      } else if (e.key.toLowerCase() === "c") {
+        setCaptions((c) => !c);
+      } else if (e.key.toLowerCase() === "m") {
+        audio.toggleMute();
+      } else if (e.key === "Escape") {
+        navigate("/");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phase, scene, goTo, audio.playing, audio.play, audio.pause, audio.toggleMute, navigate]);
 
   if (!ready) {
     return (
@@ -25,8 +134,8 @@ export default function Story() {
   if (!user) return <Navigate to="/" replace state={{ from: "/story" }} />;
 
   return (
-    <main className="min-h-screen bg-cream px-4 py-6">
-      <header className="mx-auto flex max-w-4xl items-center justify-between">
+    <main className="min-h-screen bg-cream">
+      <header className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         <button
           type="button"
           onClick={() => navigate("/")}
@@ -34,10 +143,97 @@ export default function Story() {
         >
           <ArrowLeft size={16} aria-hidden="true" /> Back
         </button>
-        <h1 className="font-display text-lg text-plum">Sustained Inquiry · The Story</h1>
+        <h1 className="font-display text-base text-plum sm:text-lg">
+          Sustained Inquiry · The Story
+        </h1>
+        <span className="w-16" aria-hidden="true" />
       </header>
-      <p className="mx-auto mt-16 max-w-md text-center text-ink-soft">
-        Scene playback arrives in the next task.
+
+      <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+        {phase === "begin" && (
+          <StoryBegin
+            resumeFrom={savedFurthest > 1 ? savedFurthest : null}
+            onBegin={() => setPhase("playing")}
+            onRestart={() => {
+              setScene(1);
+              setPhase("playing");
+            }}
+          />
+        )}
+
+        {phase === "playing" && (
+          <>
+            <StoryTimeline
+              current={scene}
+              furthest={furthest}
+              onSelect={goTo}
+              onLockedSelect={(id) => setLockedHint(id)}
+            />
+
+            {lockedHint && (
+              <p role="status" className="mb-2 mt-1 text-sm text-orange-deep">
+                Watch to here first — scene {lockedHint} unlocks once you reach it.
+              </p>
+            )}
+
+            <div className="mt-4 grid gap-5 lg:grid-cols-[1fr_22rem] xl:grid-cols-[1fr_24rem]">
+              <div className="min-w-0">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={scene}
+                    initial={reduced ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={reduced ? undefined : { opacity: 0 }}
+                    transition={reduced ? { duration: 0 } : ease}
+                  >
+                    <StoryStage
+                      scene={sceneDef}
+                      captions={captions}
+                      showError={audio.error}
+                      onRetry={audio.retry}
+                      onLeave={() => navigate("/")}
+                    />
+                  </motion.div>
+                </AnimatePresence>
+
+                <StoryPlayer
+                  playing={audio.playing}
+                  muted={audio.muted}
+                  captions={captions}
+                  onTogglePlay={() => (audio.playing ? audio.pause() : void audio.play())}
+                  onReplay={audio.replay}
+                  onToggleMute={audio.toggleMute}
+                  onToggleCaptions={() => setCaptions((c) => !c)}
+                  onExit={() => navigate("/")}
+                  elapsed={audio.elapsed}
+                  duration={audio.duration}
+                />
+
+                {/* The hook sets src imperatively; a JSX src would fight the
+                    rebind effect on re-render. */}
+                <audio ref={audio.el} hidden aria-hidden="true" />
+              </div>
+
+              <aside className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
+                <StoryRail scene={scene} />
+              </aside>
+            </div>
+          </>
+        )}
+
+        {phase === "ended" && (
+          <StoryEndCard
+            onReplay={() => {
+              setScene(1);
+              setPhase("playing");
+            }}
+            onExit={() => navigate("/")}
+          />
+        )}
+      </div>
+
+      <p className="sr-only" role="status">
+        {phase === "playing" ? `Scene ${scene}: ${sceneDef.title}` : ""}
       </p>
     </main>
   );
