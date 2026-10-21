@@ -17,6 +17,9 @@
   --color-moss: #4f9d5d;         /* check badges, success */
   --color-moss-deep: #357247;    /* AA (4.5:1) moss text on cream */
   --color-blush: #f3d9c4;        /* subtle fills */
+  --color-note: #fdf0a6;         /* sticky-note yellow, decorative fills only */
+  --color-note-edge: #e8d98a;    /* note border/shadow line */
+  --color-marker: #b3402c;       /* marker-red connector lines */
 
   --font-display: "Fraunces Variable", Georgia, serif;
   --font-sans: "Inter Variable", system-ui, sans-serif;

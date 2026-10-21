@@ -1,0 +1,165 @@
+/* Story content. Wording is verbatim from story/Story 2.docx — do not
+   paraphrase. Scene titles and UI labels are the only authored copy.
+   Numbering follows the docx "Final trail" table (the canonical scheme);
+   panel 6's artwork already prints Q7 for "how old is the information". */
+
+export type SceneId = 1 | 2 | 3 | 4 | 5 | 6;
+export type Stage = "Launch" | "Gather" | "Share" | "Conclusion";
+export type QuestionStatus =
+  | "raised"
+  | "reframed"
+  | "prioritised"
+  | "parked"
+  | "answered"
+  | "discarded"
+  | "open";
+
+export interface NtkQuestion {
+  id: string;
+  text: string;
+  owner: "Tom" | "Priya" | "Felix" | "";
+  status: QuestionStatus;
+  fromId?: string;
+  reframedAs?: string;
+}
+
+export interface StoryScene {
+  id: SceneId;
+  title: string;
+  image: string;
+  audio: string;
+  transcript: string;
+  reveals: Partial<Record<string, Partial<NtkQuestion>>>;
+}
+
+export const BIG_QUESTION =
+  "Design a way to help a parent decide whether to let a child swim here, based on what the evidence can and can't tell them.";
+
+export const STAGE_GROUPS: { stage: Stage; sceneIds: SceneId[] }[] = [
+  { stage: "Launch", sceneIds: [1, 2, 3, 4, 5] },
+  { stage: "Gather", sceneIds: [6] },
+];
+
+export const PENDING_STAGES: { stage: Stage; label: string }[] = [
+  { stage: "Gather", label: "findings" },
+  { stage: "Share", label: "share" },
+  { stage: "Conclusion", label: "conclude" },
+];
+
+/* Base texts/owners. `status` here is the status at reveal; later scenes patch
+   it. Nothing below Q8 exists yet at scene 6 — stage-appropriate only. */
+export const NTK_QUESTIONS: NtkQuestion[] = [
+  { id: "Q1", text: "Is the water clean?", owner: "Tom", status: "raised" },
+  { id: "Q2", text: "Is there a lifeguard?", owner: "Tom", status: "raised" },
+  { id: "Q3", text: "Safe from what?", owner: "Priya", status: "raised" },
+  { id: "Q4", text: "Safe for who?", owner: "Priya", status: "raised" },
+  { id: "Q5", text: "How old is the information on that sign?", owner: "Felix", status: "raised" },
+  { id: "Q6", text: "What does “clean” mean, and who checked?", owner: "Tom", status: "raised", fromId: "Q1" },
+  { id: "Q7", text: "How old is the information a parent sees?", owner: "Felix", status: "raised", fromId: "Q5" },
+  { id: "Q8", text: "Is there an official rating?", owner: "Tom", status: "raised" },
+  { id: "Q9", text: "Why did the AI say 35 in one chat and 104 in another?", owner: "Tom", status: "raised" },
+  { id: "Q10", text: "Does the 2018 five-day-bacteria study exist?", owner: "Priya", status: "raised" },
+  { id: "Q11", text: "Where were samples taken, and where do the kids swim?", owner: "Felix", status: "raised" },
+  { id: "Q12", text: "What is the rating missing?", owner: "Tom", status: "raised" },
+  { id: "Q13", text: "Are Saturdays actually crowded at the west end?", owner: "Felix", status: "raised" },
+  { id: "Q14", text: "Would a sign showing test date, rain, and lifeguard hours change what parents decide?", owner: "", status: "open" },
+];
+
+export const PARKED_NOTES: string[] = [
+  "costs?",
+  "location (distance)",
+  "other water quality data?",
+  "what if there's a storm?",
+  "language (multi-lingual?)",
+  "branding vs. facts",
+];
+
+/* Reveal schedule (settled in the design review):
+   S1–S2 nothing. S3 Q1–Q5. S4 Q6, Q7 + reframes of Q2/Q3/Q4. S5 prioritise
+   Q6/Q3/Q7, park Q4. S6 Q8 + owner assignments. */
+export const STORY_SCENES: StoryScene[] = [
+  {
+    id: 1,
+    title: "The Big Question",
+    image: "/story/scene-01.jpg",
+    audio: "/story/scene-01.mp3",
+    transcript: "",
+    reveals: {},
+  },
+  {
+    id: 2,
+    title: "Would You Let Him Swim?",
+    image: "/story/scene-02.jpg",
+    audio: "/story/scene-02.mp3",
+    transcript: "",
+    reveals: {},
+  },
+  {
+    id: 3,
+    title: "Rules for Asking",
+    image: "/story/scene-03.jpg",
+    audio: "/story/scene-03.mp3",
+    transcript: "",
+    reveals: {
+      Q1: { status: "raised" },
+      Q2: { status: "raised" },
+      Q3: { status: "raised" },
+      Q4: { status: "raised" },
+      Q5: { status: "raised" },
+    },
+  },
+  {
+    id: 4,
+    title: "Sharper Questions",
+    image: "/story/scene-04.jpg",
+    audio: "/story/scene-04.mp3",
+    transcript: "",
+    reveals: {
+      Q2: {
+        status: "reframed",
+        reframedAs: "What hours are lifeguards on duty, and on which days?",
+      },
+      Q3: {
+        status: "reframed",
+        reframedAs: "Is bacteria the only risk to a swimmer here?",
+      },
+      Q4: {
+        status: "reframed",
+        reframedAs: "Is it safe for a 12-year-old who is an okay swimmer?",
+      },
+      Q6: { status: "raised" },
+      Q7: { status: "raised" },
+    },
+  },
+  {
+    id: 5,
+    title: "Three Questions on the Wall",
+    image: "/story/scene-05.jpg",
+    audio: "/story/scene-05.mp3",
+    transcript: "",
+    reveals: {
+      Q6: { status: "prioritised" },
+      Q3: { status: "prioritised" },
+      Q7: { status: "prioritised" },
+      Q4: { status: "parked" },
+    },
+  },
+  {
+    id: 6,
+    title: "We Can Use AI?",
+    image: "/story/scene-06.jpg",
+    audio: "/story/scene-06.mp3",
+    transcript: "",
+    reveals: {
+      Q8: { status: "raised" },
+      Q6: { owner: "Tom" },
+      Q3: { owner: "Priya" },
+      Q7: { owner: "Felix" },
+    },
+  },
+];
+
+export const END_CARD = {
+  heading: "That's where we stop — for now.",
+  line: "That big question never changes. Everything around it should look different by week six.",
+};
