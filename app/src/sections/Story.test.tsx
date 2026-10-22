@@ -114,14 +114,27 @@ describe("Story route", () => {
     expect(mocks.saveResponse).toHaveBeenCalledWith(0, "story_furthest", "2");
   });
 
-  it("blocks a locked scene and explains why", async () => {
+  it("blocks a locked stage and explains why", async () => {
     const user = userEvent.setup();
     renderStory();
     await user.click(screen.getByRole("button", { name: /begin/i }));
 
-    await user.click(screen.getByRole("button", { name: /scene 5/i }));
+    await user.click(screen.getByRole("button", { name: /gather/i }));
     expect(screen.getByText(/watch to here first/i)).toBeInTheDocument();
+    expect(screen.getByText(/gather unlocks/i)).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "The Big Question" })).toBeInTheDocument();
+  });
+
+  it("jumps to a stage's opening scene when its node is clicked", async () => {
+    mocks.responses = { "0": { story_furthest: "5" } };
+    const user = userEvent.setup();
+    renderStory();
+    await user.click(screen.getByRole("button", { name: /start from the beginning/i }));
+
+    await user.click(screen.getByRole("button", { name: /^QFT/i }));
+    expect(
+      await screen.findByRole("img", { name: "Rules for Asking" }),
+    ).toBeInTheDocument();
   });
 
   it("shows the failure block when the audio fires an error", async () => {

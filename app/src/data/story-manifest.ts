@@ -4,7 +4,16 @@
    panel 6's artwork already prints Q7 for "how old is the information". */
 
 export type SceneId = 1 | 2 | 3 | 4 | 5 | 6;
-export type Stage = "Launch" | "Gather" | "Share" | "Conclusion";
+export type Stage = "Driving Question" | "QFT" | "Gather" | "Critique & Revision";
+
+export interface StageDef {
+  id: Stage;
+  label: string;
+  /* Scenes that belong to this stage, in play order. Empty means the stage has
+     no produced scenes yet and renders as "in production". */
+  sceneIds: SceneId[];
+  pending?: boolean;
+}
 export type QuestionStatus =
   | "raised"
   | "reframed"
@@ -35,15 +44,13 @@ export interface StoryScene {
 export const BIG_QUESTION =
   "Design a way to help a parent decide whether to let a child swim here, based on what the evidence can and can't tell them.";
 
-export const STAGE_GROUPS: { stage: Stage; sceneIds: SceneId[] }[] = [
-  { stage: "Launch", sceneIds: [1, 2, 3, 4, 5] },
-  { stage: "Gather", sceneIds: [6] },
-];
-
-export const PENDING_STAGES: { stage: Stage; label: string }[] = [
-  { stage: "Gather", label: "findings" },
-  { stage: "Share", label: "share" },
-  { stage: "Conclusion", label: "conclude" },
+/* The four inquiry stages shown on the rail. Produced coverage is uneven: the
+   prototype stops inside Gather, and Critique & Revision has no scenes yet. */
+export const STAGES: StageDef[] = [
+  { id: "Driving Question", label: "Driving Question", sceneIds: [1, 2] },
+  { id: "QFT", label: "QFT", sceneIds: [3, 4, 5] },
+  { id: "Gather", label: "Gather", sceneIds: [6] },
+  { id: "Critique & Revision", label: "Critique & Revision", sceneIds: [], pending: true },
 ];
 
 /* Base texts/owners. `status` here is the status at reveal; later scenes patch
@@ -63,15 +70,6 @@ export const NTK_QUESTIONS: NtkQuestion[] = [
   { id: "Q12", text: "What is the rating missing?", owner: "Tom", status: "raised" },
   { id: "Q13", text: "Are Saturdays actually crowded at the west end?", owner: "Felix", status: "raised" },
   { id: "Q14", text: "Would a sign showing test date, rain, and lifeguard hours change what parents decide?", owner: "", status: "open" },
-];
-
-export const PARKED_NOTES: string[] = [
-  "costs?",
-  "location (distance)",
-  "other water quality data?",
-  "what if there's a storm?",
-  "language (multi-lingual?)",
-  "branding vs. facts",
 ];
 
 /* Reveal schedule (settled in the design review):

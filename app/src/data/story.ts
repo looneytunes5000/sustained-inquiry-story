@@ -3,9 +3,11 @@
 
 import {
   NTK_QUESTIONS,
+  STAGES,
   STORY_SCENES,
   type NtkQuestion,
   type SceneId,
+  type StageDef,
 } from "./story-manifest";
 
 export interface WallCard extends NtkQuestion {
@@ -34,6 +36,20 @@ export function cardsAtScene(scene: SceneId): WallCard[] {
 
 export function isSceneUnlocked(scene: SceneId, furthest: SceneId): boolean {
   return scene <= furthest;
+}
+
+/** The stage a scene belongs to. Every produced scene must belong to one. */
+export function stageForScene(scene: SceneId): StageDef {
+  const stage = STAGES.find((s) => s.sceneIds.includes(scene));
+  if (!stage) throw new Error(`Scene ${scene} has no stage`);
+  return stage;
+}
+
+/** A stage is reachable once its opening scene has been reached. Pending
+ *  stages have no scenes, so they are never reachable. */
+export function isStageUnlocked(stage: StageDef, furthest: SceneId): boolean {
+  const first = stage.sceneIds[0];
+  return !stage.pending && first !== undefined && first <= furthest;
 }
 
 export function nextScene(scene: SceneId): SceneId | null {

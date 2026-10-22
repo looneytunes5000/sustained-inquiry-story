@@ -1,15 +1,6 @@
-import { BIG_QUESTION, PARKED_NOTES, type SceneId } from "../../data/story-manifest";
-import { cardsAtScene } from "../../data/story";
-
-const STATUS_LABEL: Record<string, string> = {
-  raised: "raised",
-  reframed: "reframed",
-  prioritised: "prioritised",
-  parked: "parked",
-  answered: "answered",
-  discarded: "discarded",
-  open: "open",
-};
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import type { SceneId } from "../../data/story-manifest";
+import { cardsAtScene, type WallCard } from "../../data/story";
 
 const STATUS_CLASS: Record<string, string> = {
   raised: "bg-ink/8 text-ink-soft",
@@ -22,36 +13,74 @@ const STATUS_CLASS: Record<string, string> = {
 };
 
 /**
- * The NTK wall. Shows only what is true at this scene — no spoilers — and
- * never removes a question, so "parked, not dropped" is visible.
+ * The question wall, split into two columns flanking the video. Notes are
+ * dealt alternately left/right so the columns stay balanced as each scene
+ * reveals more. No note is ever removed: the wall only grows, which is what
+ * makes the inquiry trail visible.
+ *
+ * On narrow screens both columns drop below the player (the parent grid
+ * orders the video first) without duplicating any note in the DOM.
  */
 export default function StoryRail({ scene }: { scene: SceneId }) {
   const cards = cardsAtScene(scene);
-  const showParked = scene >= 5;
+  const reduced = useReducedMotion();
+  const left = cards.filter((_, i) => i % 2 === 0);
+  const right = cards.filter((_, i) => i % 2 === 1);
 
   return (
-    <section aria-label="Questions the class has raised" className="flex h-full flex-col">
-      <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-teal-deep">
-        Questions on the wall
+    <>
+      <NoteColumn
+        side="left"
+        cards={left}
+        empty={cards.length === 0}
+        reduced={!!reduced}
+      />
+      <NoteColumn side="right" cards={right} empty={false} reduced={!!reduced} />
+    </>
+  );
+}
+
+function NoteColumn({
+  side,
+  cards,
+  empty,
+  reduced,
+}: {
+  side: "left" | "right";
+  cards: WallCard[];
+  empty: boolean;
+  reduced: boolean;
+}) {
+  return (
+    <aside
+      aria-label={`Questions ${side === "left" ? "on the left" : "on the right"}`}
+      className={`flex min-w-0 flex-col gap-2 ${
+        side === "left"
+          ? "order-2 lg:order-none lg:col-start-1"
+          : "order-3 lg:order-none lg:col-start-3"
+      }`}
+    >
+      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-teal-deep">
+        {side === "left" ? "Questions on the wall" : "…continued"}
       </p>
 
-      <article className="rounded-lg border-l-4 border-marker bg-cream-deep/70 p-3">
-        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-orange-deep">
-          Big Question
+      {empty && side === "left" && (
+        <p className="rounded-xl border border-dashed border-ink/15 px-3 py-6 text-center text-sm italic text-ink-soft">
+          No questions raised yet.
         </p>
-        <p className="mt-1 font-display text-[13px] leading-snug text-ink">{BIG_QUESTION}</p>
-      </article>
+      )}
 
-      <div className="mt-3 flex-1 space-y-2 overflow-y-auto pr-1">
-        {cards.length === 0 && (
-          <p className="px-1 py-6 text-sm italic text-ink-soft">No questions raised yet.</p>
-        )}
-
+      <AnimatePresence initial={false}>
         {cards.map((q, i) => (
-          <article
+          <motion.article
             key={q.id}
+            layout={!reduced}
+            initial={reduced ? false : { opacity: 0, x: side === "left" ? -12 : 12, scale: 0.96 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={reduced ? undefined : { opacity: 0, scale: 0.96 }}
+            transition={reduced ? { duration: 0 } : { duration: 0.28, ease: "easeOut" }}
+            style={{ rotate: `${(i + (side === "left" ? 0 : 1)) % 2 === 0 ? -1.1 : 1.1}deg` }}
             className="story-note rounded-md border border-note-edge bg-note p-3 shadow-sm"
-            style={{ rotate: `${i % 2 === 0 ? -1.2 : 1.1}deg` }}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="font-display text-[11px] font-bold text-plum">{q.id}</span>
@@ -60,7 +89,7 @@ export default function StoryRail({ scene }: { scene: SceneId }) {
                   STATUS_CLASS[q.status] ?? STATUS_CLASS.raised
                 }`}
               >
-                {STATUS_LABEL[q.status] ?? q.status}
+                {q.status}
               </span>
             </div>
             <p className="mt-1 text-[13px] leading-snug text-ink">{q.text}</p>
@@ -73,27 +102,9 @@ export default function StoryRail({ scene }: { scene: SceneId }) {
               {q.fromId && <span className="mr-2">↳ from {q.fromId}</span>}
               {q.owner && <span>{q.owner}</span>}
             </p>
-          </article>
+          </motion.article>
         ))}
-
-        {showParked && (
-          <div className="pt-1">
-            <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-ink-soft">
-              Parked notes (not in the log)
-            </p>
-            <ul className="space-y-1">
-              {PARKED_NOTES.map((note) => (
-                <li
-                  key={note}
-                  className="rounded border border-ink/10 bg-white/60 px-2 py-1 text-[11px] text-ink-soft"
-                >
-                  {note}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-    </section>
+      </AnimatePresence>
+    </aside>
   );
 }

@@ -2,16 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   BIG_QUESTION,
   NTK_QUESTIONS,
-  PARKED_NOTES,
-  PENDING_STAGES,
-  STAGE_GROUPS,
+  STAGES,
   STORY_SCENES,
 } from "./story-manifest";
 import {
   cardsAtScene,
   furthestFromResponses,
   isSceneUnlocked,
+  isStageUnlocked,
   nextScene,
+  stageForScene,
 } from "./story";
 
 describe("story manifest", () => {
@@ -39,22 +39,22 @@ describe("story manifest", () => {
     );
   });
 
-  it("covers every scene id in exactly one stage group", () => {
-    const grouped = STAGE_GROUPS.flatMap((g) => g.sceneIds);
+  it("covers every scene id in exactly one of the four stages", () => {
+    const grouped = STAGES.flatMap((s) => s.sceneIds);
     expect(grouped.sort()).toEqual([1, 2, 3, 4, 5, 6]);
-  });
-
-  it("has three pending stages after the produced ones", () => {
-    expect(PENDING_STAGES.map((p) => p.stage)).toEqual([
+    expect(STAGES.map((s) => s.id)).toEqual([
+      "Driving Question",
+      "QFT",
       "Gather",
-      "Share",
-      "Conclusion",
+      "Critique & Revision",
     ]);
   });
 
-  it("has the six unnumbered parked notes from the scene-5 artwork", () => {
-    expect(PARKED_NOTES).toHaveLength(6);
-    expect(PARKED_NOTES[0]).toBe("costs?");
+  it("marks only Critique & Revision as pending", () => {
+    expect(STAGES.filter((s) => s.pending).map((s) => s.id)).toEqual([
+      "Critique & Revision",
+    ]);
+    expect(STAGES.find((s) => s.id === "Critique & Revision")!.sceneIds).toEqual([]);
   });
 });
 
@@ -117,6 +117,24 @@ describe("story logic", () => {
     expect(nextScene(1)).toBe(2);
     expect(nextScene(5)).toBe(6);
     expect(nextScene(6)).toBeNull();
+  });
+
+  it("maps each scene to its stage and each stage to its opening scene", () => {
+    expect(stageForScene(1).id).toBe("Driving Question");
+    expect(stageForScene(2).id).toBe("Driving Question");
+    expect(stageForScene(3).id).toBe("QFT");
+    expect(stageForScene(5).id).toBe("QFT");
+    expect(stageForScene(6).id).toBe("Gather");
+  });
+
+  it("unlocks stages by their opening scene, never the pending one", () => {
+    const [driving, qft, gather, critique] = STAGES;
+    expect(isStageUnlocked(driving, 1)).toBe(true);
+    expect(isStageUnlocked(qft, 2)).toBe(false);
+    expect(isStageUnlocked(qft, 3)).toBe(true);
+    expect(isStageUnlocked(gather, 5)).toBe(false);
+    expect(isStageUnlocked(gather, 6)).toBe(true);
+    expect(isStageUnlocked(critique, 6)).toBe(false);
   });
 
   it("round-trips furthest through the responses store", () => {

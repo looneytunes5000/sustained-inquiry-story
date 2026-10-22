@@ -1,19 +1,16 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import StoryTimeline from "./StoryTimeline";
 
-// vitest runs without globals, so RTL's auto-cleanup never registers
-beforeEach(() => {
-  cleanup();
-});
+afterEach(cleanup);
 
-function renderTimeline(overrides: Partial<Parameters<typeof StoryTimeline>[0]> = {}) {
+function renderRail(overrides: Partial<Parameters<typeof StoryTimeline>[0]> = {}) {
   const onSelect = vi.fn();
   const onLockedSelect = vi.fn();
   render(
     <StoryTimeline
-      current={2}
+      current="QFT"
       furthest={3}
       onSelect={onSelect}
       onLockedSelect={onLockedSelect}
@@ -23,53 +20,57 @@ function renderTimeline(overrides: Partial<Parameters<typeof StoryTimeline>[0]> 
   return { onSelect, onLockedSelect };
 }
 
-describe("StoryTimeline", () => {
-  it("renders six scene chips plus three pending stages", () => {
-    renderTimeline();
-    expect(screen.getAllByRole("button", { name: /scene \d/i })).toHaveLength(6);
-    expect(screen.getByText("findings")).toBeInTheDocument();
-    expect(screen.getByText("share")).toBeInTheDocument();
-    expect(screen.getByText("conclude")).toBeInTheDocument();
+describe("StoryTimeline (four-stage rail)", () => {
+  it("renders exactly the four inquiry stages", () => {
+    renderRail();
+    for (const label of ["Driving Question", "QFT", "Gather", "Critique & Revision"]) {
+      expect(screen.getByRole("button", { name: new RegExp(label) })).toBeInTheDocument();
+    }
+    expect(screen.getAllByRole("button")).toHaveLength(4);
   });
 
-  it("marks the current scene with aria-current", () => {
-    renderTimeline();
-    const current = screen.getByRole("button", { name: /scene 2/i });
-    expect(current).toHaveAttribute("aria-current", "step");
+  it("marks the active stage with aria-current", () => {
+    renderRail();
+    expect(screen.getByRole("button", { name: /QFT/ })).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
   });
 
-  it("calls onSelect for an unlocked scene", async () => {
+  it("routes an unlocked stage click to onSelect", async () => {
     const user = userEvent.setup();
-    const { onSelect, onLockedSelect } = renderTimeline();
-    await user.click(screen.getByRole("button", { name: /scene 3/i }));
-    expect(onSelect).toHaveBeenCalledWith(3);
+    const { onSelect, onLockedSelect } = renderRail();
+    await user.click(screen.getByRole("button", { name: /Driving Question/ }));
+    expect(onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "Driving Question" }),
+    );
     expect(onLockedSelect).not.toHaveBeenCalled();
   });
 
-  it("routes a locked scene to onLockedSelect and never onSelect", async () => {
+  it("routes a locked stage to onLockedSelect and never onSelect", async () => {
     const user = userEvent.setup();
-    const { onSelect, onLockedSelect } = renderTimeline();
-    await user.click(screen.getByRole("button", { name: /scene 5/i }));
-    expect(onLockedSelect).toHaveBeenCalledWith(5);
+    const { onSelect, onLockedSelect } = renderRail();
+    await user.click(screen.getByRole("button", { name: /Gather/ }));
+    expect(onLockedSelect).toHaveBeenCalledWith(expect.objectContaining({ id: "Gather" }));
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it("exposes locks to assistive technology via aria-disabled", () => {
-    renderTimeline();
-    expect(screen.getByRole("button", { name: /scene 5/i })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-    expect(screen.getByRole("button", { name: /scene 2/i })).toHaveAttribute(
-      "aria-disabled",
-      "false",
-    );
+  it("keeps a locked stage visible and exposes the lock via aria-disabled", () => {
+    renderRail();
+    const gather = screen.getByRole("button", { name: /Gather/ });
+    expect(gather).toHaveAttribute("aria-disabled", "true");
+    expect(gather).toBeVisible();
   });
 
-  it("keeps the unproduced stages non-interactive", () => {
-    renderTimeline();
-    for (const label of ["findings", "share", "conclude"]) {
-      expect(screen.getByText(label).closest("li")).toHaveAttribute("aria-hidden", "true");
-    }
+  it("marks the unproduced stage as in production and non-clickable", async () => {
+    const user = userEvent.setup();
+    const { onSelect, onLockedSelect } = renderRail({ furthest: 6 });
+    const critique = screen.getByRole("button", { name: /Critique & Revision/ });
+    expect(critique).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByText(/in production/i)).toBeInTheDocument();
+
+    await user.click(critique);
+    expect(onLockedSelect).toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
   });
 });

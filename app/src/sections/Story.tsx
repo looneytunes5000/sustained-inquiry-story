@@ -3,8 +3,19 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useSession } from "../session";
-import { STORY_SCENES, type SceneId } from "../data/story-manifest";
-import { furthestFromResponses, isSceneUnlocked, nextScene } from "../data/story";
+import {
+  BIG_QUESTION,
+  STORY_SCENES,
+  type SceneId,
+  type StageDef,
+} from "../data/story-manifest";
+import {
+  furthestFromResponses,
+  isSceneUnlocked,
+  isStageUnlocked,
+  nextScene,
+  stageForScene,
+} from "../data/story";
 import StoryBegin from "../components/story/StoryBegin";
 import StoryTimeline from "../components/story/StoryTimeline";
 import StoryStage from "../components/story/StoryStage";
@@ -35,9 +46,10 @@ export default function Story() {
   const [phase, setPhase] = useState<"begin" | "playing" | "ended">("begin");
   const [scene, setScene] = useState<SceneId>(savedFurthest);
   const [captions, setCaptions] = useState(false);
-  const [lockedHint, setLockedHint] = useState<SceneId | null>(null);
+  const [lockedStage, setLockedStage] = useState<StageDef | null>(null);
 
   const sceneDef = STORY_SCENES[scene - 1];
+  const stage = stageForScene(scene);
   const audio = useStoryAudio(sceneDef.audio);
 
   // Furthest reached is monotonic: revisiting an earlier scene never relocks.
@@ -60,11 +72,25 @@ export default function Story() {
   const goTo = useCallback(
     (id: SceneId) => {
       if (!isSceneUnlocked(id, furthest)) {
-        setLockedHint(id);
+        setLockedStage(stageForScene(id));
         return;
       }
-      setLockedHint(null);
+      setLockedStage(null);
       setScene(id);
+    },
+    [furthest],
+  );
+
+  /** Stage clicks start that stage at its opening scene. */
+  const goToStage = useCallback(
+    (target: StageDef) => {
+      const first = target.sceneIds[0];
+      if (first === undefined || !isStageUnlocked(target, furthest)) {
+        setLockedStage(target);
+        return;
+      }
+      setLockedStage(null);
+      setScene(first);
     },
     [furthest],
   );
@@ -94,7 +120,7 @@ export default function Story() {
   }, [scene, phase, audio.play, audio.nonce]);
 
   useEffect(() => {
-    setLockedHint(null);
+    setLockedStage(null);
   }, [scene]);
 
   // Keyboard: Left/Right scene, Space play, C captions, M mute, Esc exit.
@@ -173,26 +199,42 @@ export default function Story() {
 
         {phase === "playing" && (
           <>
+            {/* The rail runs across the middle of the screen; the video grows
+                out of it below, with the wall flanking it left and right. */}
             <StoryTimeline
-              current={scene}
+              current={stage.id}
               furthest={furthest}
-              onSelect={goTo}
-              onLockedSelect={(id) => setLockedHint(id)}
+              onSelect={goToStage}
+              onLockedSelect={setLockedStage}
             />
 
-            {lockedHint && (
-              <p role="status" className="mb-2 mt-1 text-sm text-orange-deep">
-                Watch to here first — scene {lockedHint} unlocks once you reach it.
+            {lockedStage && (
+              <p role="status" className="mt-1 text-center text-sm text-orange-deep">
+                Watch to here first — {lockedStage.label} unlocks once you reach it.
               </p>
             )}
 
-            <div className="mt-4 grid gap-5 lg:grid-cols-[1fr_22rem] xl:grid-cols-[1fr_24rem]">
-              <div className="min-w-0">
+            <div className="mt-5 grid gap-x-4 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)_minmax(0,1fr)] lg:items-start">
+              <StoryRail scene={scene} />
+
+              <div className="order-1 min-w-0 lg:order-none lg:col-start-2">
+                <section
+                  aria-label="Big Question"
+                  className="mb-3 rounded-lg border-l-4 border-marker bg-cream-deep/70 px-4 py-3"
+                >
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-orange-deep">
+                    Big Question
+                  </p>
+                  <p className="mt-1 font-display text-[15px] leading-snug text-ink sm:text-base">
+                    {BIG_QUESTION}
+                  </p>
+                </section>
+
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={scene}
-                    initial={reduced ? false : { opacity: 0 }}
-                    animate={{ opacity: 1 }}
+                    initial={reduced ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
                     exit={reduced ? undefined : { opacity: 0 }}
                     transition={reduced ? { duration: 0 } : ease}
                   >
@@ -223,10 +265,6 @@ export default function Story() {
                     rebind effect on re-render. */}
                 <audio ref={audio.el} hidden aria-hidden="true" />
               </div>
-
-              <aside className="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
-                <StoryRail scene={scene} />
-              </aside>
             </div>
           </>
         )}

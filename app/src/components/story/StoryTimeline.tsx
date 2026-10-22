@@ -1,17 +1,16 @@
-import { Lock } from "lucide-react";
-import {
-  PENDING_STAGES,
-  STORY_SCENES,
-  STAGE_GROUPS,
-  type SceneId,
-} from "../../data/story-manifest";
-import { isSceneUnlocked } from "../../data/story";
+import { useEffect, useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Check, Lock } from "lucide-react";
+import { STAGES, type SceneId, type Stage, type StageDef } from "../../data/story-manifest";
+import { isStageUnlocked } from "../../data/story";
 
 /**
- * Horizontal thumbnail timeline. Deliberately a <nav> of buttons rather than a
- * tablist: Left/Right are reserved for previous/next scene globally, which a
- * roving-tabindex tablist would swallow. Locks stay visible so the arc reads
- * from the start; only reached scenes are clickable.
+ * The four-stage inquiry rail that sits across the middle of the story screen.
+ * The active stage is kept centred by scrolling the rail, so the arc reads as
+ * travel: finished stages slide left, upcoming stages wait on the right.
+ *
+ * It is a <nav> of buttons rather than a tablist because Left/Right are global
+ * previous/next-scene shortcuts; a roving-tabindex tablist would swallow them.
  */
 export default function StoryTimeline({
   current,
@@ -19,84 +18,104 @@ export default function StoryTimeline({
   onSelect,
   onLockedSelect,
 }: {
-  current: SceneId;
+  current: Stage;
   furthest: SceneId;
-  onSelect: (scene: SceneId) => void;
-  onLockedSelect: (scene: SceneId) => void;
+  onSelect: (stage: StageDef) => void;
+  onLockedSelect: (stage: StageDef) => void;
 }) {
-  return (
-    <nav aria-label="Story timeline" className="no-print">
-      <div className="mb-2 flex gap-2 px-1">
-        {STAGE_GROUPS.map((g) => (
-          <span
-            key={g.stage}
-            className="text-[10px] font-bold uppercase tracking-[0.18em] text-teal-deep"
-            style={{ flex: g.sceneIds.length }}
-          >
-            {g.stage}
-          </span>
-        ))}
-        <span className="flex-[3] text-[10px] font-bold uppercase tracking-[0.18em] text-ink-soft/60">
-          In production
-        </span>
-      </div>
+  const reduced = useReducedMotion();
+  const rail = useRef<HTMLDivElement>(null);
+  const nodes = useRef<Record<string, HTMLButtonElement | null>>({});
 
-      <ol className="relative flex snap-x snap-mandatory items-start gap-2 overflow-x-auto pb-2">
-        {/* the line */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute left-0 right-0 top-7 -z-0 h-0.5 bg-ink/10"
-        />
-        {STORY_SCENES.map((scene) => {
-          const unlocked = isSceneUnlocked(scene.id, furthest);
-          const isCurrent = scene.id === current;
-          return (
-            <li key={scene.id} className="relative z-10 snap-start">
-              <button
-                type="button"
-                aria-label={`Scene ${scene.id}, ${scene.title}`}
-                aria-current={isCurrent ? "step" : undefined}
-                aria-disabled={!unlocked}
-                onClick={() => (unlocked ? onSelect(scene.id) : onLockedSelect(scene.id))}
-                className={`group flex w-24 flex-col items-center gap-1 rounded-lg p-1 transition-colors ${
-                  isCurrent ? "bg-teal/10 ring-2 ring-teal" : "hover:bg-cream-deep/60"
-                } ${unlocked ? "" : "opacity-50"}`}
-              >
-                <span className="relative block h-14 w-full overflow-hidden rounded-md border border-ink/10 bg-cream-deep">
-                  {unlocked ? (
-                    <img
-                      src={scene.image}
-                      alt=""
-                      className="size-full object-cover"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span className="grid size-full place-items-center text-ink-soft">
-                      <Lock size={16} aria-hidden="true" />
+  // Keep the active stage at the centre of the rail. When the content fits,
+  // scrollTo clamps to 0 and the rail simply sits centred.
+  useEffect(() => {
+    const container = rail.current;
+    const node = nodes.current[current];
+    if (!container || !node) return;
+    const left = node.offsetLeft + node.offsetWidth / 2 - container.clientWidth / 2;
+    // jsdom has no smooth-scroll implementation; fall back to the assignment
+    // so the effect is also safe in tests and older browsers.
+    try {
+      container.scrollTo({ left, behavior: reduced ? "auto" : "smooth" });
+    } catch {
+      container.scrollLeft = left;
+    }
+  }, [current, reduced]);
+
+  return (
+    <nav aria-label="Inquiry stages" className="no-print">
+      <div
+        ref={rail}
+        className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <ol className="mx-auto flex min-w-full max-w-3xl items-start justify-between gap-2 px-2">
+          {STAGES.map((stage, i) => {
+            const unlocked = isStageUnlocked(stage, furthest);
+            const isCurrent = stage.id === current;
+            const done =
+              stage.sceneIds.length > 0 && stage.sceneIds[stage.sceneIds.length - 1] < furthest;
+            const nextStage = STAGES[i + 1];
+
+            return (
+              <li key={stage.id} className="relative flex flex-1 flex-col items-center">
+                {/* connector to the next stage */}
+                {nextStage && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-1/2 top-4 h-0.5 w-full bg-ink/10"
+                  />
+                )}
+
+                <button
+                  ref={(node) => {
+                    nodes.current[stage.id] = node;
+                  }}
+                  type="button"
+                  aria-current={isCurrent ? "step" : undefined}
+                  aria-disabled={!unlocked}
+                  onClick={() => (unlocked ? onSelect(stage) : onLockedSelect(stage))}
+                  className={`relative z-10 flex flex-col items-center gap-1.5 rounded-lg px-2 py-1 transition-colors ${
+                    isCurrent ? "text-plum" : "text-ink-soft"
+                  } ${unlocked ? "hover:bg-cream-deep/60" : "opacity-45"}`}
+                >
+                  <motion.span
+                    aria-hidden="true"
+                    animate={isCurrent && !reduced ? { scale: [1, 1.12, 1] } : { scale: 1 }}
+                    transition={reduced ? { duration: 0 } : { duration: 0.35, ease: "easeOut" }}
+                    className={`grid size-8 place-items-center rounded-full border-2 ${
+                      isCurrent
+                        ? "border-teal-deep bg-teal-deep text-white"
+                        : done
+                          ? "border-teal bg-teal/15 text-teal-deep"
+                          : stage.pending
+                            ? "border-dashed border-ink/25 bg-cream text-ink-soft"
+                            : "border-ink/25 bg-cream text-ink-soft"
+                    }`}
+                  >
+                    {done ? (
+                      <Check size={15} strokeWidth={3} aria-hidden="true" />
+                    ) : unlocked ? (
+                      <span className="text-[11px] font-semibold">{i + 1}</span>
+                    ) : (
+                      <Lock size={13} aria-hidden="true" />
+                    )}
+                  </motion.span>
+
+                  <span className="whitespace-nowrap font-display text-[11px] font-semibold leading-tight sm:text-xs">
+                    {stage.label}
+                  </span>
+                  {stage.pending && (
+                    <span className="text-[9px] uppercase tracking-wide text-ink-soft">
+                      in production
                     </span>
                   )}
-                </span>
-                <span className="font-display text-[11px] font-semibold text-plum">
-                  {String(scene.id).padStart(2, "0")}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-
-        {PENDING_STAGES.map((p) => (
-          <li
-            key={p.stage}
-            aria-hidden="true"
-            className="relative z-10 w-24 flex-col items-center gap-1 p-1 opacity-35"
-          >
-            <span className="flex h-14 w-full items-center justify-center rounded-md border border-dashed border-ink/25 text-[9px] font-bold uppercase tracking-wide text-ink-soft">
-              pending
-            </span>
-            <span className="font-display text-[11px] text-ink-soft">{p.label}</span>
-          </li>
-        ))}
-      </ol>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
     </nav>
   );
 }
