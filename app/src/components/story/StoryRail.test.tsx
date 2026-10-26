@@ -92,6 +92,29 @@ describe("StoryRail (flanking note columns)", () => {
     );
   });
 
+  it("renders an answer in red rather than a muted tone", () => {
+    render(<StoryRail scene={9} />);
+    const q6 = screen.getByText("Q6").closest("article")!;
+    const answer = within(q6).getByText(/100 bacteria/i);
+    expect(answer).toHaveClass("text-marker");
+  });
+
+  it("hangs a new question beneath the prioritised one that opened it", () => {
+    render(<StoryRail scene={13} />);
+    const pinned = screen.getByRole("region", { name: /three prioritised/i });
+    expect(within(pinned).getByText("Q15")).toBeInTheDocument();
+    expect(within(pinned).getByText(/last tested/i)).toBeInTheDocument();
+
+    // It does not also appear in the general grid.
+    const other = screen.getByRole("region", { name: /other questions/i });
+    expect(within(other).queryByText("Q15")).not.toBeInTheDocument();
+  });
+
+  it("shows no child before its parent has been answered", () => {
+    render(<StoryRail scene={9} />);
+    expect(screen.queryByText("Q15")).not.toBeInTheDocument();
+  });
+
   it("shows lineage for questions born from another", () => {
     render(<StoryRail scene={4} />);
     expect(screen.getByText(/↳ Q1/)).toBeInTheDocument();

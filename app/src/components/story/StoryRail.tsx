@@ -38,7 +38,13 @@ export default function StoryRail({ scene }: { scene: SceneId }) {
         (c): c is WallCard => Boolean(c),
       )
     : [];
-  const rest = cards.filter((c) => !pinned.some((p) => p.id === c.id));
+  const pinnedIds = new Set(pinned.map((p) => p.id));
+  /* Children hang off a pinned parent rather than joining the general grid:
+     they are evidence that answering opened something new, so they belong
+     next to the answer that caused them. */
+  const childrenOf = (id: string) => cards.filter((c) => c.parentId === id);
+  const childIds = new Set(cards.filter((c) => c.parentId).map((c) => c.id));
+  const rest = cards.filter((c) => !pinnedIds.has(c.id) && !childIds.has(c.id));
 
   return (
     <aside
@@ -64,13 +70,19 @@ export default function StoryRail({ scene }: { scene: SceneId }) {
             <Pin size={11} aria-hidden="true" /> The three we chose
           </p>
           {/* Square notes side by side — the three read as one decision, not
-              as a vertical list. */}
-          <div className="grid grid-cols-3 gap-1.5 border-l-2 border-moss/40 pl-2">
-            <AnimatePresence initial={false}>
-              {pinned.map((q, i) => (
-                <Note key={q.id} card={q} index={i} reduced={!!reduced} />
-              ))}
-            </AnimatePresence>
+              as a vertical list. Any question an answer opened hangs beneath
+              its parent, indented by the moss rule. */}
+          <div className="grid grid-cols-3 gap-x-1.5 gap-y-2 border-l-2 border-moss/40 pl-2">
+            {pinned.map((q, i) => (
+              <div key={q.id} className="flex min-w-0 flex-col gap-1.5">
+                <AnimatePresence initial={false}>
+                  <Note card={q} index={i} reduced={!!reduced} />
+                  {childrenOf(q.id).map((child, j) => (
+                    <Child key={child.id} card={child} index={j} reduced={!!reduced} />
+                  ))}
+                </AnimatePresence>
+              </div>
+            ))}
           </div>
         </section>
       )}
@@ -114,7 +126,7 @@ function Note({
       exit={reduced ? undefined : { opacity: 0, scale: 0.96 }}
       transition={reduced ? { duration: 0 } : { duration: 0.28, ease: "easeOut" }}
       style={{ rotate: `${(index % 2 === 0 ? -1 : 1) * 0.8}deg` }}
-      className={`story-note flex aspect-square flex-col overflow-hidden rounded-[3px] border p-2 shadow-sm ${
+      className={`story-note flex min-h-[5.5rem] flex-col rounded-[3px] border p-2 shadow-sm ${
         settled ? "border-ink/15 bg-note/45 opacity-75" : "border-note-edge bg-note ring-1 ring-moss/40"
       }`}
     >
@@ -136,8 +148,10 @@ function Note({
         {q.text}
       </p>
       {q.outcome && (
-        <p className="mt-1 line-clamp-3 border-t border-ink/10 pt-0.5 text-[9px] leading-[1.25] text-ink-soft">
-          <span className="font-semibold text-teal-deep">→ </span>
+        /* Red and unclamped: an answer is the payoff of the note, so it must
+           read in full rather than trail off as an ellipsis. */
+        <p className="mt-1 border-t border-marker/25 pt-0.5 text-[9px] font-medium leading-[1.25] text-marker">
+          <span className="font-semibold">→ </span>
           {q.outcome}
         </p>
       )}
@@ -149,6 +163,40 @@ function Note({
         <span className="sr-only">{q.status === "discarded" ? "Discarded" : "Answered"}</span>
       )}
     </motion.article>
+  );
+}
+
+/** A question that only exists because its parent was answered. Rendered
+ *  smaller and tighter, tucked under the pinned note that caused it, so the
+ *  viewer can see a prioritised question generate new inquiry. */
+function Child({
+  card: q,
+  index,
+  reduced,
+}: {
+  card: WallCard;
+  index: number;
+  reduced: boolean;
+}) {
+  return (
+    <motion.div
+      layout={!reduced}
+      initial={reduced ? false : { opacity: 0, y: -6, scale: 0.94 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={reduced ? undefined : { opacity: 0, scale: 0.94 }}
+      transition={reduced ? { duration: 0 } : { duration: 0.26, ease: "easeOut" }}
+      style={{ rotate: `${(index % 2 === 0 ? 1 : -1) * 0.6}deg` }}
+      className="story-note rounded-[3px] border border-dashed border-teal/50 bg-white/85 p-1.5 pl-2 shadow-sm"
+    >
+      <p className="flex items-baseline gap-1 text-[8px] font-bold uppercase tracking-wide text-teal-deep">
+        <span className="text-plum">{q.id}</span>
+        <span className="font-medium normal-case tracking-normal text-ink-soft">
+          new question
+        </span>
+      </p>
+      <p className="mt-0.5 text-[9px] leading-[1.2] text-ink">{q.text}</p>
+      <span className="sr-only">Raised by answering {q.parentId}</span>
+    </motion.div>
   );
 }
 
@@ -172,7 +220,7 @@ function Row({
       exit={reduced ? undefined : { opacity: 0 }}
       transition={reduced ? { duration: 0 } : { duration: 0.24, ease: "easeOut" }}
       style={{ rotate: `${(index % 2 === 0 ? -1 : 1) * 0.5}deg` }}
-      className={`story-note flex aspect-square flex-col justify-start overflow-hidden rounded-[3px] border p-1.5 shadow-sm ${
+      className={`story-note flex min-h-[4.5rem] flex-col justify-start rounded-[3px] border p-1.5 shadow-sm ${
         settled ? "border-ink/12 bg-note/40 opacity-70" : "border-note-edge bg-note"
       }`}
     >
@@ -187,15 +235,15 @@ function Row({
         )}
       </div>
       <p
-        className={`mt-0.5 line-clamp-3 text-[9.5px] leading-[1.2] ${
+        className={`mt-0.5 text-[9.5px] leading-[1.2] ${
           settled ? "text-ink-soft line-through decoration-ink/40" : "text-ink"
         }`}
       >
         {q.text}
       </p>
       {q.outcome && (
-        <p className="mt-0.5 line-clamp-2 text-[8px] leading-[1.2] text-ink-soft">
-          <span className="font-semibold text-teal-deep">→ </span>
+        <p className="mt-0.5 text-[8px] font-medium leading-[1.2] text-marker">
+          <span className="font-semibold">→ </span>
           {q.outcome}
         </p>
       )}

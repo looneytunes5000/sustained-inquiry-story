@@ -29,8 +29,12 @@ export interface NtkQuestion {
   status: QuestionStatus;
   fromId?: string;
   reframedAs?: string;
-  /* What settled an answered/discarded question, shown struck through. */
+  /* What settled an answered/discarded question. Rendered in red and kept to
+     one short line so it fits a square note without an ellipsis. */
   outcome?: string;
+  /* A question that only exists because a prioritised question was answered.
+     Children render nested under their parent in the pinned block. */
+  parentId?: string;
 }
 
 export interface StoryScene {
@@ -79,6 +83,13 @@ export const NTK_QUESTIONS: NtkQuestion[] = [
   { id: "Q12", text: "What is the rating missing?", owner: "Tom", status: "raised" },
   { id: "Q13", text: "Are Saturdays actually crowded at the west end?", owner: "Felix", status: "raised" },
   { id: "Q14", text: "Would a sign showing test date, rain, and lifeguard hours change what parents decide?", owner: "", status: "open" },
+
+  /* Children of the prioritised three. These exist only because an answer
+     opened something new, which is the sustained-inquiry point: answering
+     one question is how the next one is found. */
+  { id: "Q15", text: "Should the sign say “last tested” or “safe today”?", owner: "Tom", status: "open", parentId: "Q6" },
+  { id: "Q16", text: "Does the county test the creek mouth after rain?", owner: "Priya", status: "open", parentId: "Q3" },
+  { id: "Q17", text: "Is there a safer hour to swim, given the lifeguard rota?", owner: "Felix", status: "open", parentId: "Q7" },
 ];
 
 /* Reveal schedule, following the artwork scene by scene:
@@ -158,9 +169,9 @@ export const STORY_SCENES: StoryScene[] = [
     audio: "/story/scene-07.mp3",
     transcript: "",
     reveals: {
-      Q9: { status: "answered", outcome: "Two measures: 35 is the running average, 104 the single-sample limit." },
-      Q1: { status: "answered", outcome: "Latest result 61 — one number from one spot." },
-      Q6: { status: "answered", outcome: "“Clean” = under 100 bacteria/100 mL; the county checks it." },
+      Q9: { status: "answered", outcome: "Two limits, not one: 35 average, 104 single sample." },
+      Q1: { status: "answered", outcome: "Latest result 61 — one number, one spot." },
+      Q6: { status: "answered", outcome: "Under 100 bacteria; the county checks it." },
     },
   },
   {
@@ -172,11 +183,11 @@ export const STORY_SCENES: StoryScene[] = [
     reveals: {
       Q3: {
         status: "answered",
-        outcome: "Bacteria after rain (48-hour rule). Drowning is a second risk.",
+        outcome: "Rain, not swimming, brings bacteria. Drowning is risk two.",
       },
       Q10: {
         status: "open",
-        outcome: "Not found — so not used. Not claimed to be fake.",
+        outcome: "Not found, so not used. Not proved fake.",
       },
     },
   },
@@ -188,9 +199,9 @@ export const STORY_SCENES: StoryScene[] = [
     transcript: "",
     reveals: {
       Q11: { status: "raised" },
-      Q5: { status: "answered", outcome: "Monday sampling, one-day wait — Saturday's result is five days old." },
-      Q7: { status: "answered", outcome: "What a parent sees can be five days old." },
-      Q2: { status: "answered", outcome: "Weekends only, 11 to 5. An empty flagpole means nobody is watching." },
+      Q5: { status: "answered", outcome: "Sampled Monday; five days old by Saturday." },
+      Q7: { status: "answered", outcome: "Up to five days old, on a separate page." },
+      Q2: { status: "answered", outcome: "Weekends, 11–5. Empty flagpole = unwatched." },
     },
   },
   {
@@ -200,7 +211,7 @@ export const STORY_SCENES: StoryScene[] = [
     audio: "/story/scene-10.mp3",
     transcript: "",
     reveals: {
-      Q8: { status: "discarded", outcome: "Yes, but it is the wrong question. Leads to Q12." },
+      Q8: { status: "discarded", outcome: "Yes — but the wrong question. See Q12." },
       Q12: { status: "raised" },
     },
   },
@@ -213,12 +224,14 @@ export const STORY_SCENES: StoryScene[] = [
     reveals: {
       Q11: {
         status: "answered",
-        outcome: "East end tested. West end, near the creek, never tested.",
+        outcome: "East end tested. West end never tested.",
       },
       Q3: {
         status: "answered",
-        outcome: "Bacteria after rain explains the bad results; drowning still unanswered.",
+        outcome: "Rain explains the bad results. Drowning still open.",
       },
+      /* Answering Q3 opened a question about the creek itself. */
+      Q16: { status: "open" },
     },
   },
   {
@@ -244,8 +257,10 @@ export const STORY_SCENES: StoryScene[] = [
       Q13: { status: "raised" },
       Q12: {
         status: "open",
-        outcome: "Missing the west end, the weather, lifeguard hours, and the age of the result.",
+        outcome: "Missing the west end, weather, hours, and age.",
       },
+      /* Answering Q6 opened a drafting question about wording. */
+      Q15: { status: "open" },
     },
   },
   {
@@ -257,12 +272,14 @@ export const STORY_SCENES: StoryScene[] = [
     reveals: {
       Q14: {
         status: "open",
-        outcome: "Open. A date on the sign could repeat the green “Good” problem.",
+        outcome: "Open. A date alone repeats the green “Good” problem.",
       },
       Q4: {
         status: "parked",
         outcome: "Parked, not dropped — the brother question.",
       },
+      /* Answering Q7 opened a question about timing within the week. */
+      Q17: { status: "open" },
     },
   },
   {

@@ -38,7 +38,9 @@ describe("story manifest", () => {
   it("uses canonical Q-numbers with no gaps and no duplicates", () => {
     const ids = NTK_QUESTIONS.map((q) => q.id).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(Array.from({ length: 14 }, (_, i) => `Q${i + 1}`));
+    // Q1–Q14 are the story's own questions; Q15–Q17 are raised later by
+    // answers, so the canonical set is the contiguous run through Q17.
+    expect(ids).toEqual(Array.from({ length: 17 }, (_, i) => `Q${i + 1}`));
   });
 
   it("keeps the big question verbatim", () => {
@@ -154,9 +156,49 @@ describe("story logic", () => {
 
   it("changes nothing at the closing scene — the wall is already complete", () => {
     expect(JSON.stringify(cardsAtScene(15))).toBe(JSON.stringify(cardsAtScene(14)));
-    expect(cardsAtScene(15)).toHaveLength(14);
+    expect(cardsAtScene(15)).toHaveLength(17);
     expect(cardsAtScene(15).find((c) => c.id === "Q13")!.status).toBe("raised");
     expect(cardsAtScene(15).find((c) => c.id === "Q14")!.status).toBe("open");
+  });
+
+  it("makes each prioritised question yield its own answer", () => {
+    const cards = cardsAtScene(9);
+    const q6 = cards.find((c) => c.id === "Q6")!.outcome!;
+    const q7 = cards.find((c) => c.id === "Q7")!.outcome!;
+    // Similar questions, different answers: "clean" resolves to a threshold,
+    // freshness to an age.
+    expect(q6).toMatch(/100 bacteria/i);
+    expect(q7).toMatch(/five days/i);
+    expect(q6).not.toBe(q7);
+  });
+
+  it("grows new questions from answered prioritised ones", () => {
+    // Each child names the parent that opened it, and appears only after it.
+    const children = NTK_QUESTIONS.filter((q) => q.parentId);
+    expect(children.map((c) => [c.id, c.parentId])).toEqual([
+      ["Q15", "Q6"],
+      ["Q16", "Q3"],
+      ["Q17", "Q7"],
+    ]);
+    for (const child of children) {
+      const reveal = STORY_SCENES.find((s) => s.reveals[child.id]);
+      expect(reveal).toBeTruthy();
+      const parentAnsweredAt = STORY_SCENES.find(
+        (s) => s.reveals[child.parentId!]?.status === "answered",
+      )!;
+      expect(reveal!.id).toBeGreaterThanOrEqual(parentAnsweredAt.id);
+    }
+  });
+
+  it("keeps every answer short enough for a square note", () => {
+    for (const scene of STORY_SCENES) {
+      for (const patch of Object.values(scene.reveals)) {
+        if (patch?.outcome) {
+          // ~72 chars is the most a square note shows without an ellipsis.
+          expect(patch.outcome.length).toBeLessThanOrEqual(72);
+        }
+      }
+    }
   });
 
   it("spreads the settlements across scenes instead of dumping them at the end", () => {
