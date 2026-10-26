@@ -91,11 +91,19 @@ describe("story logic", () => {
     expect(cards.find((c) => c.id === "Q6")!.fromId).toBe("Q1");
   });
 
-  it("prioritises Q6/Q3/Q7 at scene 5", () => {
-    const cards = cardsAtScene(5);
+  it("prioritises Q6/Q3/Q7 at scene 4, when the team chooses them", () => {
+    const at4 = cardsAtScene(4);
     for (const id of ["Q6", "Q3", "Q7"]) {
-      expect(cards.find((c) => c.id === id)!.status).toBe("prioritised");
+      expect(at4.find((c) => c.id === id)!.status).toBe("prioritised");
     }
+    // Scene 3 has nothing prioritised yet (Q3 exists but is still plain).
+    expect(
+      cardsAtScene(3).some((c) => c.status === "prioritised"),
+    ).toBe(false);
+    // Scene 5 adds the owners without changing the priority status.
+    const at5 = cardsAtScene(5);
+    expect(at5.find((c) => c.id === "Q6")!.owner).toBe("Tom");
+    expect(at5.find((c) => c.id === "Q6")!.status).toBe("prioritised");
   });
 
   it("reveals Q8 at scene 6 and Q9 at scene 7", () => {

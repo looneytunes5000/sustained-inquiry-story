@@ -20,15 +20,27 @@ describe("StoryRail (flanking note columns)", () => {
   });
 
   it("shows no RAISED or PARKED stamp — plain notes stay plain", () => {
-    // Scene 4 has raised notes and a parked note; scene 5 adds the
-    // prioritised stamp, so both cases are covered.
-    const { rerender } = render(<StoryRail scene={4} />);
+    render(<StoryRail scene={4} />);
     expect(screen.queryByText(/^raised$/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/^parked$/i)).not.toBeInTheDocument();
-
-    rerender(<StoryRail scene={5} />);
     // A meaningful stamp still renders.
     expect(screen.getAllByText(/^prioritised$/i).length).toBeGreaterThan(0);
+  });
+
+  it("has no pinned block before the questions are chosen", () => {
+    render(<StoryRail scene={3} />);
+    expect(
+      screen.queryByRole("region", { name: /three prioritised/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/the three we chose/i)).not.toBeInTheDocument();
+  });
+
+  it("shows the pinned block from scene 4 onward", () => {
+    render(<StoryRail scene={4} />);
+    expect(
+      screen.getByRole("region", { name: /three prioritised/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/the three we chose/i)).toBeInTheDocument();
   });
 
   it("renders one wall, not a split pair of columns", () => {
@@ -73,7 +85,7 @@ describe("StoryRail (flanking note columns)", () => {
 
   it("keeps an open question un-struck", () => {
     render(<StoryRail scene={14} />);
-    const q14 = screen.getByText("Q14").closest("article")!;
+    const q14 = screen.getByText("Q14").closest("li")!;
     expect(q14).toHaveTextContent(/open/i);
     expect(within(q14).getByText(/would a sign showing test date/i)).not.toHaveClass(
       "line-through",

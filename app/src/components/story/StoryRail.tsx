@@ -3,9 +3,7 @@ import { Pin } from "lucide-react";
 import { PRIORITY_QUESTION_IDS, type SceneId } from "../../data/story-manifest";
 import { cardsAtScene, type WallCard } from "../../data/story";
 
-/* Only statuses that carry meaning get a stamp. A question that has simply
-   been raised, or one that was parked, reads as plain — the note itself is
-   the statement. */
+/* Only statuses that carry meaning get a stamp. */
 const STATUS_CLASS: Record<string, string> = {
   reframed: "bg-teal/15 text-teal-deep",
   prioritised: "bg-moss/20 text-moss-deep",
@@ -13,36 +11,39 @@ const STATUS_CLASS: Record<string, string> = {
   discarded: "bg-ink/8 text-ink-soft line-through",
   open: "bg-plum/10 text-plum",
 };
-
 const UNSTAMPED = new Set(["raised", "parked"]);
-const PRIORITY = new Set(PRIORITY_QUESTION_IDS);
 
 /**
- * The wall: one column beside the video.
+ * The wall: one column beside the video, built to fit the screen rather than
+ * scroll, because the growth of the list IS the point — a scrollbar hides it.
  *
- * It has two zones, and the split is the point of the layout. The three
- * questions the team actually chose sit pinned at the top, always in the same
- * order, so the viewer can watch those three evolve while everything else
- * scrolls past as context underneath. Reading down the pinned block answers
- * "what are we actually chasing?"; reading the ripple below answers "what did
- * we move past to get here?".
+ * Two tiers:
+ *   - the three the team chose, pinned as a block from the moment they are
+ *     chosen (scene 4), fixed order, held even after they are answered;
+ *   - everything else, as compact rows that accumulate down the column.
  *
- * Within a zone, new notes are appended and settled ones dim in place, so the
- * wall grows rather than replaces — the trail is the teaching content.
+ * The three get full note cards; the rest are short rows whose second line is
+ * only the outcome (when settled) so fourteen questions still fit at the end.
  */
 export default function StoryRail({ scene }: { scene: SceneId }) {
   const cards = cardsAtScene(scene);
   const reduced = useReducedMotion();
 
-  const pinned = PRIORITY_QUESTION_IDS.map((id) => cards.find((c) => c.id === id)).filter(
-    (c): c is WallCard => Boolean(c),
-  );
-  const rest = cards.filter((c) => !PRIORITY.has(c.id));
+  // Only pin once the team has actually chosen. Q3 exists from scene 2 as a
+  // plain question, so its presence is not the trigger; Q6 is born at the
+  // scene where the three are picked, so its arrival is.
+  const chosen = cards.some((c) => c.id === PRIORITY_QUESTION_IDS[0]);
+  const pinned = chosen
+    ? PRIORITY_QUESTION_IDS.map((id) => cards.find((c) => c.id === id)).filter(
+        (c): c is WallCard => Boolean(c),
+      )
+    : [];
+  const rest = cards.filter((c) => !pinned.some((p) => p.id === c.id));
 
   return (
     <aside
       aria-label="Questions on the wall"
-      className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]"
+      className="flex min-w-0 flex-col gap-2.5"
     >
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="font-display text-sm font-semibold text-plum">On the wall</h2>
@@ -52,20 +53,20 @@ export default function StoryRail({ scene }: { scene: SceneId }) {
       </div>
 
       {cards.length === 0 && (
-        <p className="rounded-xl border border-dashed border-ink/15 px-3 py-8 text-center text-sm italic text-ink-soft">
+        <p className="flex min-h-24 items-center justify-center rounded-xl border border-dashed border-ink/15 px-3 text-center text-sm italic text-ink-soft">
           Nothing on the wall yet.
         </p>
       )}
 
       {pinned.length > 0 && (
-        <section aria-label="The three prioritised questions" className="shrink-0">
-          <p className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-moss-deep">
+        <section aria-label="The three prioritised questions">
+          <p className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-moss-deep">
             <Pin size={11} aria-hidden="true" /> The three we chose
           </p>
-          <div className="relative space-y-2 border-l-2 border-moss/40 pl-2.5">
+          <div className="relative grid gap-1.5 border-l-2 border-moss/40 pl-2">
             <AnimatePresence initial={false}>
               {pinned.map((q, i) => (
-                <Note key={q.id} card={q} index={i} reduced={!!reduced} pinned={true} />
+                <Note key={q.id} card={q} index={i} reduced={!!reduced} />
               ))}
             </AnimatePresence>
           </div>
@@ -73,39 +74,34 @@ export default function StoryRail({ scene }: { scene: SceneId }) {
       )}
 
       {rest.length > 0 && (
-        <section aria-label="Other questions raised" className="min-h-0 flex-1">
-          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-soft">
+        <section aria-label="Other questions raised">
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-soft">
             {pinned.length > 0 ? "Everything else raised" : "Raised so far"}
           </p>
-          <div className="space-y-2 overflow-y-auto pr-1">
+          <ul className="grid gap-1">
             <AnimatePresence initial={false}>
               {rest.map((q, i) => (
-                <Note key={q.id} card={q} index={i} reduced={!!reduced} pinned={false} />
+                <Row key={q.id} card={q} index={i} reduced={!!reduced} />
               ))}
             </AnimatePresence>
-          </div>
+          </ul>
         </section>
       )}
     </aside>
   );
 }
 
+/** A full sticky note — used only for the three chosen questions. */
 function Note({
   card: q,
   index,
   reduced,
-  pinned,
 }: {
   card: WallCard;
   index: number;
   reduced: boolean;
-  pinned: boolean;
 }) {
-  // Settled questions stay on the wall but fade back, so the live ones read
-  // first while the trail of what was answered stays visible.
   const settled = q.status === "answered" || q.status === "discarded";
-  const tilt = (index % 2 === 0 ? -1 : 1) * (pinned ? 0.8 : 1.1);
-
   return (
     <motion.article
       layout={!reduced}
@@ -113,40 +109,35 @@ function Note({
       animate={{ opacity: 1, x: 0, scale: 1 }}
       exit={reduced ? undefined : { opacity: 0, scale: 0.96 }}
       transition={reduced ? { duration: 0 } : { duration: 0.28, ease: "easeOut" }}
-      style={{ rotate: `${tilt}deg` }}
-      className={`story-note rounded-md border p-2.5 shadow-sm ${
-        settled ? "border-ink/15 bg-note/45 opacity-75" : "border-note-edge bg-note"
-      } ${pinned && !settled ? "ring-1 ring-moss/40" : ""}`}
+      style={{ rotate: `${(index % 2 === 0 ? -1 : 1) * 0.8}deg` }}
+      className={`story-note rounded-md border p-2 shadow-sm ${
+        settled ? "border-ink/15 bg-note/45 opacity-75" : "border-note-edge bg-note ring-1 ring-moss/40"
+      }`}
     >
       <div className="flex items-start justify-between gap-2">
         <span className="font-display text-[11px] font-bold text-plum">{q.id}</span>
         {!UNSTAMPED.has(q.status) && STATUS_CLASS[q.status] && (
           <span
-            className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${STATUS_CLASS[q.status]}`}
+            className={`rounded-full px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-wide ${STATUS_CLASS[q.status]}`}
           >
             {q.status}
           </span>
         )}
       </div>
       <p
-        className={`mt-0.5 text-[12.5px] leading-snug ${
+        className={`mt-0.5 text-[12px] leading-snug ${
           settled ? "text-ink-soft line-through decoration-ink/40" : "text-ink"
         }`}
       >
         {q.text}
       </p>
-      {q.reframedAs && (
-        <p className="mt-1 text-[11px] italic leading-snug text-ink-soft">now: {q.reframedAs}</p>
-      )}
       {q.outcome && (
-        <p className="mt-1 border-t border-ink/10 pt-1 text-[10.5px] leading-snug text-ink-soft">
-          <span className="font-semibold text-teal-deep">
-            {q.status === "discarded" ? "dropped: " : "→ "}
-          </span>
+        <p className="mt-1 border-t border-ink/10 pt-0.5 text-[10px] leading-snug text-ink-soft">
+          <span className="font-semibold text-teal-deep">→ </span>
           {q.outcome}
         </p>
       )}
-      <p className="mt-1 text-[9.5px] text-ink-soft">
+      <p className="mt-0.5 text-[9.5px] text-ink-soft">
         {q.fromId && <span className="mr-2">↳ from {q.fromId}</span>}
         {q.owner && <span>{q.owner}</span>}
       </p>
@@ -154,5 +145,59 @@ function Note({
         <span className="sr-only">{q.status === "discarded" ? "Discarded" : "Answered"}</span>
       )}
     </motion.article>
+  );
+}
+
+/** A compact row, so fourteen questions can share the column without scrolling. */
+function Row({
+  card: q,
+  index,
+  reduced,
+}: {
+  card: WallCard;
+  index: number;
+  reduced: boolean;
+}) {
+  const settled = q.status === "answered" || q.status === "discarded";
+
+  return (
+    <motion.li
+      layout={!reduced}
+      initial={reduced ? false : { opacity: 0, x: 10 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={reduced ? undefined : { opacity: 0 }}
+      transition={reduced ? { duration: 0 } : { duration: 0.24, ease: "easeOut" }}
+      style={{ rotate: `${(index % 2 === 0 ? -1 : 1) * 0.5}deg` }}
+      className={`story-note rounded border px-2 py-1 shadow-sm ${
+        settled ? "border-ink/12 bg-note/40 opacity-70" : "border-note-edge bg-note"
+      }`}
+    >
+      <div className="flex items-baseline gap-1.5">
+        <span className="shrink-0 font-display text-[10px] font-bold text-plum">{q.id}</span>
+        <span
+          className={`min-w-0 text-[11.5px] leading-tight ${
+            settled ? "text-ink-soft line-through decoration-ink/40" : "text-ink"
+          }`}
+        >
+          {q.text}
+        </span>
+        {!UNSTAMPED.has(q.status) && STATUS_CLASS[q.status] && (
+          <span
+            className={`ml-auto shrink-0 rounded-full px-1.5 text-[8px] font-bold uppercase tracking-wide ${STATUS_CLASS[q.status]}`}
+          >
+            {q.status}
+          </span>
+        )}
+      </div>
+      {q.outcome && (
+        <p className="mt-0.5 text-[9.5px] leading-tight text-ink-soft">
+          <span className="font-semibold text-teal-deep">→ </span>
+          {q.outcome}
+        </p>
+      )}
+      {settled && (
+        <span className="sr-only">{q.status === "discarded" ? "Discarded" : "Answered"}</span>
+      )}
+    </motion.li>
   );
 }

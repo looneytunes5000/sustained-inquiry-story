@@ -125,8 +125,9 @@ export const STORY_SCENES: StoryScene[] = [
     audio: "/story/scene-04.mp3",
     transcript: "",
     reveals: {
-      Q6: { status: "raised" },
-      Q7: { status: "raised" },
+      Q6: { status: "prioritised" },
+      Q3: { status: "prioritised" },
+      Q7: { status: "prioritised" },
       Q4: { status: "parked" },
     },
   },
@@ -137,9 +138,9 @@ export const STORY_SCENES: StoryScene[] = [
     audio: "/story/scene-05.mp3",
     transcript: "",
     reveals: {
-      Q6: { status: "prioritised", owner: "Tom" },
-      Q3: { status: "prioritised", owner: "Priya" },
-      Q7: { status: "prioritised", owner: "Felix" },
+      Q6: { owner: "Tom" },
+      Q3: { owner: "Priya" },
+      Q7: { owner: "Felix" },
     },
   },
   {
