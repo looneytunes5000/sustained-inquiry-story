@@ -2,15 +2,19 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { SceneId } from "../../data/story-manifest";
 import { cardsAtScene, type WallCard } from "../../data/story";
 
+/* Only statuses that carry meaning get a stamp. A question that has simply
+   been raised, or one that was parked, reads as plain — the note itself is
+   the statement; stamping everything made the wall shout. */
 const STATUS_CLASS: Record<string, string> = {
-  raised: "bg-ink/8 text-ink-soft",
   reframed: "bg-teal/15 text-teal-deep",
   prioritised: "bg-moss/20 text-moss-deep",
-  parked: "bg-orange/20 text-orange-deep",
   answered: "bg-moss/20 text-moss-deep",
   discarded: "bg-ink/8 text-ink-soft line-through",
   open: "bg-plum/10 text-plum",
 };
+
+/** Statuses that render no stamp at all. */
+const UNSTAMPED = new Set(["raised", "parked"]);
 
 /**
  * The question wall, split into two columns flanking the video. Notes are
@@ -88,13 +92,13 @@ function NoteColumn({
           >
             <div className="flex items-center justify-between gap-2">
               <span className="font-display text-[11px] font-bold text-plum">{q.id}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
-                  STATUS_CLASS[q.status] ?? STATUS_CLASS.raised
-                }`}
-              >
-                {q.status}
-              </span>
+              {!UNSTAMPED.has(q.status) && STATUS_CLASS[q.status] && (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${STATUS_CLASS[q.status]}`}
+                >
+                  {q.status}
+                </span>
+              )}
             </div>
             <p
               className={`mt-1 text-[13px] leading-snug ${

@@ -19,6 +19,18 @@ describe("StoryRail (flanking note columns)", () => {
     expect(screen.queryByText("Q6")).not.toBeInTheDocument();
   });
 
+  it("shows no RAISED or PARKED stamp — plain notes stay plain", () => {
+    // Scene 4 has raised notes and a parked note; scene 5 adds the
+    // prioritised stamp, so both cases are covered.
+    const { rerender } = render(<StoryRail scene={4} />);
+    expect(screen.queryByText(/^raised$/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^parked$/i)).not.toBeInTheDocument();
+
+    rerender(<StoryRail scene={5} />);
+    // A meaningful stamp still renders.
+    expect(screen.getAllByText(/^prioritised$/i).length).toBeGreaterThan(0);
+  });
+
   it("deals the notes alternately so the two columns stay balanced", () => {
     render(<StoryRail scene={3} />);
     const [left, right] = screen.getAllByRole("complementary");

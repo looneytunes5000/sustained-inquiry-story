@@ -22,8 +22,48 @@ if ($path !== '/' && is_file($static)) {
         'txt' => 'text/plain',
     ];
     $ext = strtolower(pathinfo($static, PATHINFO_EXTENSION));
-    header('Content-Type: ' . ($types[$ext] ?? 'application/octet-stream'));
-    header('Content-Length: ' . (string) filesize($static));
+    $mime = $types[$ext] ?? 'application/octet-stream';
+    $size = (int) filesize($static);
+
+    // Byte-range support. Media elements cannot seek an MP3/MP4 served as a
+    // plain 200 — the browser has no way to ask for the middle of the file, so
+    // it restarts the track. Answers "Range: bytes=a-b" with 206.
+    header('Accept-Ranges: bytes');
+    $range = $_SERVER['HTTP_RANGE'] ?? '';
+    if ($range !== '' && preg_match('/bytes=(\d*)-(\d*)/', $range, $m) === 1) {
+        $start = $m[1] === '' ? 0 : (int) $m[1];
+        $end = $m[2] === '' ? $size - 1 : (int) $m[2];
+        if ($start > $end || $start >= $size) {
+            http_response_code(416);
+            header('Content-Range: bytes */' . (string) $size);
+            return true;
+        }
+        $end = min($end, $size - 1);
+        $length = $end - $start + 1;
+
+        http_response_code(206);
+        header('Content-Type: ' . $mime);
+        header('Content-Range: bytes ' . $start . '-' . $end . '/' . (string) $size);
+        header('Content-Length: ' . (string) $length);
+        $fh = fopen($static, 'rb');
+        if ($fh !== false) {
+            fseek($fh, $start);
+            $remaining = $length;
+            while ($remaining > 0 && !feof($fh)) {
+                $chunk = fread($fh, (int) min(8192, $remaining));
+                if ($chunk === false || $chunk === '') {
+                    break;
+                }
+                echo $chunk;
+                $remaining -= strlen($chunk);
+            }
+            fclose($fh);
+        }
+        return true;
+    }
+
+    header('Content-Type: ' . $mime);
+    header('Content-Length: ' . (string) $size);
     readfile($static);
     return true;
 }
