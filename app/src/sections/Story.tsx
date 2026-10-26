@@ -11,9 +11,9 @@ import {
 } from "../data/story-manifest";
 import {
   furthestFromResponses,
-  isSceneUnlocked,
   isStageUnlocked,
   nextScene,
+  prevScene,
   stageForScene,
 } from "../data/story";
 import StoryBegin from "../components/story/StoryBegin";
@@ -72,16 +72,18 @@ export default function Story() {
     [saveResponse],
   );
 
-  const goTo = useCallback(
-    (id: SceneId) => {
-      if (!isSceneUnlocked(id, furthest)) {
-        setLockedStage(stageForScene(id));
+  /** Manual scene stepping (buttons and arrow keys). Going forward through
+   *  the last scene ends the story rather than stopping silently. */
+  const stepTo = useCallback(
+    (id: SceneId | null) => {
+      if (id === null) {
+        setPhase("ended");
         return;
       }
-      setLockedStage(null);
       setScene(id);
+      reach(id);
     },
-    [furthest],
+    [reach],
   );
 
   /** Stage clicks start that stage at its opening scene. */
@@ -138,11 +140,10 @@ export default function Story() {
         // Arrows double as the timeline rail's navigation keys when a chip has
         // focus — without preventDefault they also scroll the rail.
         e.preventDefault();
-        const next = nextScene(scene);
-        if (next) goTo(next);
+        stepTo(nextScene(scene));
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        if (scene > 1) goTo((scene - 1) as SceneId);
+        if (scene > 1) stepTo(prevScene(scene));
       } else if (e.key === " ") {
         e.preventDefault();
         if (audio.playing) audio.pause();
@@ -157,7 +158,7 @@ export default function Story() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [phase, scene, goTo, audio.playing, audio.play, audio.pause, audio.toggleMute, navigate]);
+  }, [phase, scene, stepTo, audio.playing, audio.play, audio.pause, audio.toggleMute, navigate]);
 
   if (!ready) {
     return (
@@ -217,11 +218,13 @@ export default function Story() {
               </p>
             )}
 
-            {/* Video first in the DOM so any single-column fallback shows it
-                above the notes; explicit column placement keeps the flanking
-                layout on wide screens. */}
-            <div className="mt-5 grid gap-x-4 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)_minmax(0,1fr)] lg:items-start">
-              <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+            {/* Video left, wall right. The wall is a single column with the
+                three prioritised questions pinned at its top, so the eye can
+                hold "what we chose" while the rest of the trail moves past
+                underneath. Video stays first in the DOM so the stacked layout
+                reads video → notes. */}
+            <div className="mt-5 grid gap-x-5 gap-y-4 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+              <div className="min-w-0">
                 <section
                   aria-label="Big Question"
                   className="mb-3 rounded-lg border-l-4 border-marker bg-cream-deep/70 px-4 py-3"
@@ -265,15 +268,9 @@ export default function Story() {
                   onToggleMute={audio.toggleMute}
                   onToggleCaptions={() => setCaptions((c) => !c)}
                   onExit={() => navigate("/")}
-                  onNext={() => {
-                    const next = nextScene(scene);
-                    if (next) {
-                      setScene(next);
-                      reach(next);
-                    } else {
-                      setPhase("ended");
-                    }
-                  }}
+                  onPrev={() => stepTo(prevScene(scene))}
+                  onNext={() => stepTo(nextScene(scene))}
+                  canPrev={scene > 1}
                   onSeek={audio.seek}
                   elapsed={audio.elapsed}
                   duration={audio.duration}

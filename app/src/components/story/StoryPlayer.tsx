@@ -1,5 +1,15 @@
 import type { ReactNode } from "react";
-import { Captions, Pause, Play, RotateCcw, SkipForward, Volume2, VolumeX, X } from "lucide-react";
+import {
+  Captions,
+  Pause,
+  Play,
+  RotateCcw,
+  SkipBack,
+  SkipForward,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 
 const fmt = (s: number) => {
   if (!Number.isFinite(s)) return "0:00";
@@ -12,11 +22,13 @@ function IconButton({
   label,
   onClick,
   pressed,
+  disabled,
   children,
 }: {
   label: string;
   onClick: () => void;
   pressed?: boolean;
+  disabled?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -24,8 +36,9 @@ function IconButton({
       type="button"
       aria-label={label}
       aria-pressed={pressed}
+      disabled={disabled}
       onClick={onClick}
-      className="grid size-10 place-items-center rounded-full text-ink-soft transition-colors hover:bg-cream-deep hover:text-plum aria-pressed:text-plum"
+      className="grid size-10 place-items-center rounded-full text-ink-soft transition-colors hover:bg-cream-deep hover:text-plum disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent aria-pressed:text-plum"
     >
       {children}
     </button>
@@ -41,10 +54,12 @@ export default function StoryPlayer({
   onToggleMute,
   onToggleCaptions,
   onExit,
+  onPrev,
   onNext,
   onSeek,
   elapsed,
   duration,
+  canPrev,
 }: {
   playing: boolean;
   muted: boolean;
@@ -54,10 +69,12 @@ export default function StoryPlayer({
   onToggleMute: () => void;
   onToggleCaptions: () => void;
   onExit: () => void;
+  onPrev: () => void;
   onNext: () => void;
   onSeek: (seconds: number) => void;
   elapsed: number;
   duration: number;
+  canPrev: boolean;
 }) {
 
   return (
@@ -68,7 +85,14 @@ export default function StoryPlayer({
       <IconButton label="Replay this scene" onClick={onReplay}>
         <RotateCcw size={16} />
       </IconButton>
-      <IconButton label="Fast forward to the next scene" onClick={onNext}>
+      <IconButton
+        label="Previous scene"
+        onClick={onPrev}
+        disabled={!canPrev}
+      >
+        <SkipBack size={18} />
+      </IconButton>
+      <IconButton label="Next scene" onClick={onNext}>
         <SkipForward size={18} />
       </IconButton>
 

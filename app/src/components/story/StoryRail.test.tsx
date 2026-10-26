@@ -5,9 +5,9 @@ import StoryRail from "./StoryRail";
 afterEach(cleanup);
 
 describe("StoryRail (flanking note columns)", () => {
-  it("says no questions yet at scene 1 and renders no notes", () => {
+  it("says nothing is on the wall at scene 1 and renders no notes", () => {
     render(<StoryRail scene={1} />);
-    expect(screen.getByText(/no questions raised yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/nothing on the wall yet/i)).toBeInTheDocument();
     expect(screen.queryByText("Q1")).not.toBeInTheDocument();
   });
 
@@ -31,16 +31,36 @@ describe("StoryRail (flanking note columns)", () => {
     expect(screen.getAllByText(/^prioritised$/i).length).toBeGreaterThan(0);
   });
 
-  it("deals the notes alternately so the two columns stay balanced", () => {
+  it("renders one wall, not a split pair of columns", () => {
     render(<StoryRail scene={3} />);
-    const [left, right] = screen.getAllByRole("complementary");
-    // Q1, Q3, Q5 land on the left; Q2, Q4 on the right.
-    expect(within(left as HTMLElement).getByText("Q1")).toBeInTheDocument();
-    expect(within(left as HTMLElement).getByText("Q3")).toBeInTheDocument();
-    expect(within(left as HTMLElement).getByText("Q5")).toBeInTheDocument();
-    expect(within(right as HTMLElement).getByText("Q2")).toBeInTheDocument();
-    expect(within(right as HTMLElement).getByText("Q4")).toBeInTheDocument();
-    expect(within(right as HTMLElement).queryByText("Q1")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("complementary")).toHaveLength(1);
+    const wall = screen.getByRole("complementary");
+    for (const id of ["Q1", "Q2", "Q3", "Q4", "Q5"]) {
+      expect(within(wall).getByText(id)).toBeInTheDocument();
+    }
+  });
+
+  it("pins the three chosen questions in one block, above everything else", () => {
+    render(<StoryRail scene={6} />);
+    const pinned = screen.getByRole("region", { name: /three prioritised/i });
+    expect(within(pinned).getByText("Q6")).toBeInTheDocument();
+    expect(within(pinned).getByText("Q3")).toBeInTheDocument();
+    expect(within(pinned).getByText("Q7")).toBeInTheDocument();
+    // The other questions live outside the pinned block.
+    expect(within(pinned).queryByText("Q1")).not.toBeInTheDocument();
+
+    const other = screen.getByRole("region", { name: /other questions/i });
+    expect(within(other).getByText("Q1")).toBeInTheDocument();
+    expect(within(other).getByText("Q8")).toBeInTheDocument();
+    expect(within(other).queryByText("Q6")).not.toBeInTheDocument();
+  });
+
+  it("keeps the pinned three pinned even after they are answered", () => {
+    render(<StoryRail scene={15} />);
+    const pinned = screen.getByRole("region", { name: /three prioritised/i });
+    expect(within(pinned).getByText("Q6")).toBeInTheDocument();
+    expect(within(pinned).getByText("Q3")).toBeInTheDocument();
+    expect(within(pinned).getByText("Q7")).toBeInTheDocument();
   });
 
   it("strikes through an answered question and shows what settled it", () => {

@@ -86,7 +86,7 @@ describe("Story route", () => {
     await user.click(begin);
 
     expect(screen.getByRole("img", { name: "The Big Question" })).toBeInTheDocument();
-    expect(screen.getByText("No questions raised yet.")).toBeInTheDocument();
+    expect(screen.getByText("Nothing on the wall yet.")).toBeInTheDocument();
   });
 
   it("offers Continue from the saved scene and Start from the beginning", () => {

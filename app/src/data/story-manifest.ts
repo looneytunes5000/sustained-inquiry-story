@@ -248,6 +248,11 @@ export const STORY_SCENES: StoryScene[] = [
   },
 ];
 
+/* The three questions the team voted to prioritise. Held as ids rather than
+   read off `status` so the group survives those questions being answered —
+   the choice is part of the record, not a transient state. */
+export const PRIORITY_QUESTION_IDS = ["Q6", "Q3", "Q7"];
+
 export const END_CARD = {
   heading: "That's where we stop — for now.",
   line: "That big question never changes. Everything around it should look different by week six.",

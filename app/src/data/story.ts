@@ -56,6 +56,10 @@ export function nextScene(scene: SceneId): SceneId | null {
   return scene < LAST_SCENE ? ((scene + 1) as SceneId) : null;
 }
 
+export function prevScene(scene: SceneId): SceneId | null {
+  return scene > 1 ? ((scene - 1) as SceneId) : null;
+}
+
 const clampScene = (n: number): SceneId =>
   Math.min(Math.max(n, 1), LAST_SCENE) as SceneId;
 
