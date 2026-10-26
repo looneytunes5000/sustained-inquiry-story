@@ -1,7 +1,13 @@
+import { useReducedMotion } from "framer-motion";
 import { Play } from "lucide-react";
 
-/** Begin gate: the user gesture browsers require before audio may play, plus
- *  the expectations (6 scenes, ~2 minutes) and the resume fork. */
+/** Begin gate: the user gesture browsers require before narration may play,
+ *  plus the expectations and the resume fork.
+ *
+ *  The opening clip autoplays on a loop. Browsers only allow that while the
+ *  element is muted, so it starts silent with native controls left in place
+ *  for anyone who wants sound. Visitors who asked their system for reduced
+ *  motion get a still poster and press play themselves. */
 export default function StoryBegin({
   resumeFrom,
   onBegin,
@@ -11,6 +17,8 @@ export default function StoryBegin({
   onBegin: () => void;
   onRestart: () => void;
 }) {
+  const reduced = useReducedMotion();
+
   return (
     <div className="mx-auto max-w-2xl py-10 text-center">
       <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-deep">
@@ -18,12 +26,18 @@ export default function StoryBegin({
       </p>
       <video
         src="/story/opening.mp4"
+        autoPlay={!reduced}
+        loop
+        muted
         controls
         playsInline
-        preload="metadata"
+        preload="auto"
         aria-label="Story opening"
         className="mx-auto mt-5 w-full max-w-xl overflow-hidden rounded-xl border border-ink/10 bg-black shadow-md"
       />
+      <p className="mt-1.5 text-[11px] text-ink-soft">
+        {reduced ? "Press play to watch the opening." : "Sound is off until you press Begin."}
+      </p>
       <h2 className="mt-3 font-display text-4xl leading-tight text-plum">
         Would you let your brother swim there?
       </h2>
@@ -59,7 +73,7 @@ export default function StoryBegin({
           </button>
         )}
       </div>
-      <p className="mt-6 text-xs text-ink-soft">About 3 minutes · sound on</p>
+      <p className="mt-6 text-xs text-ink-soft">About 3 minutes</p>
     </div>
   );
 }
