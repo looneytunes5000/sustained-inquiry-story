@@ -63,7 +63,9 @@ export default function StoryRail({ scene }: { scene: SceneId }) {
           <p className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-moss-deep">
             <Pin size={11} aria-hidden="true" /> The three we chose
           </p>
-          <div className="relative grid gap-1.5 border-l-2 border-moss/40 pl-2">
+          {/* Square notes side by side — the three read as one decision, not
+              as a vertical list. */}
+          <div className="grid grid-cols-3 gap-1.5 border-l-2 border-moss/40 pl-2">
             <AnimatePresence initial={false}>
               {pinned.map((q, i) => (
                 <Note key={q.id} card={q} index={i} reduced={!!reduced} />
@@ -78,7 +80,9 @@ export default function StoryRail({ scene }: { scene: SceneId }) {
           <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-soft">
             {pinned.length > 0 ? "Everything else raised" : "Raised so far"}
           </p>
-          <ul className="grid gap-1">
+          {/* Square notes laid out as a dense grid, so the wall reads as tiles
+              spreading across the surface as the story advances. */}
+          <ul className="grid grid-cols-3 gap-1.5">
             <AnimatePresence initial={false}>
               {rest.map((q, i) => (
                 <Row key={q.id} card={q} index={i} reduced={!!reduced} />
@@ -110,7 +114,7 @@ function Note({
       exit={reduced ? undefined : { opacity: 0, scale: 0.96 }}
       transition={reduced ? { duration: 0 } : { duration: 0.28, ease: "easeOut" }}
       style={{ rotate: `${(index % 2 === 0 ? -1 : 1) * 0.8}deg` }}
-      className={`story-note rounded-md border p-2 shadow-sm ${
+      className={`story-note flex aspect-square flex-col overflow-hidden rounded-[3px] border p-2 shadow-sm ${
         settled ? "border-ink/15 bg-note/45 opacity-75" : "border-note-edge bg-note ring-1 ring-moss/40"
       }`}
     >
@@ -125,20 +129,20 @@ function Note({
         )}
       </div>
       <p
-        className={`mt-0.5 text-[12px] leading-snug ${
+        className={`mt-0.5 text-[11px] leading-[1.25] ${
           settled ? "text-ink-soft line-through decoration-ink/40" : "text-ink"
         }`}
       >
         {q.text}
       </p>
       {q.outcome && (
-        <p className="mt-1 border-t border-ink/10 pt-0.5 text-[10px] leading-snug text-ink-soft">
+        <p className="mt-1 line-clamp-3 border-t border-ink/10 pt-0.5 text-[9px] leading-[1.25] text-ink-soft">
           <span className="font-semibold text-teal-deep">→ </span>
           {q.outcome}
         </p>
       )}
-      <p className="mt-0.5 text-[9.5px] text-ink-soft">
-        {q.fromId && <span className="mr-2">↳ from {q.fromId}</span>}
+      <p className="mt-auto pt-0.5 text-[9px] text-ink-soft">
+        {q.fromId && <span className="mr-1.5">↳ {q.fromId}</span>}
         {q.owner && <span>{q.owner}</span>}
       </p>
       {settled && (
@@ -168,29 +172,29 @@ function Row({
       exit={reduced ? undefined : { opacity: 0 }}
       transition={reduced ? { duration: 0 } : { duration: 0.24, ease: "easeOut" }}
       style={{ rotate: `${(index % 2 === 0 ? -1 : 1) * 0.5}deg` }}
-      className={`story-note rounded border px-2 py-1 shadow-sm ${
+      className={`story-note flex aspect-square flex-col justify-start overflow-hidden rounded-[3px] border p-1.5 shadow-sm ${
         settled ? "border-ink/12 bg-note/40 opacity-70" : "border-note-edge bg-note"
       }`}
     >
-      <div className="flex items-baseline gap-1.5">
-        <span className="shrink-0 font-display text-[10px] font-bold text-plum">{q.id}</span>
-        <span
-          className={`min-w-0 text-[11.5px] leading-tight ${
-            settled ? "text-ink-soft line-through decoration-ink/40" : "text-ink"
-          }`}
-        >
-          {q.text}
-        </span>
+      <div className="flex items-baseline justify-between gap-1">
+        <span className="shrink-0 font-display text-[9.5px] font-bold text-plum">{q.id}</span>
         {!UNSTAMPED.has(q.status) && STATUS_CLASS[q.status] && (
           <span
-            className={`ml-auto shrink-0 rounded-full px-1.5 text-[8px] font-bold uppercase tracking-wide ${STATUS_CLASS[q.status]}`}
+            className={`shrink-0 rounded-full px-1 text-[7px] font-bold uppercase tracking-wide ${STATUS_CLASS[q.status]}`}
           >
             {q.status}
           </span>
         )}
       </div>
+      <p
+        className={`mt-0.5 line-clamp-3 text-[9.5px] leading-[1.2] ${
+          settled ? "text-ink-soft line-through decoration-ink/40" : "text-ink"
+        }`}
+      >
+        {q.text}
+      </p>
       {q.outcome && (
-        <p className="mt-0.5 text-[9.5px] leading-tight text-ink-soft">
+        <p className="mt-0.5 line-clamp-2 text-[8px] leading-[1.2] text-ink-soft">
           <span className="font-semibold text-teal-deep">→ </span>
           {q.outcome}
         </p>

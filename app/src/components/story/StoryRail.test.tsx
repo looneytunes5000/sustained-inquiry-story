@@ -94,8 +94,8 @@ describe("StoryRail (flanking note columns)", () => {
 
   it("shows lineage for questions born from another", () => {
     render(<StoryRail scene={4} />);
-    expect(screen.getByText(/from Q1/i)).toBeInTheDocument();
-    expect(screen.getByText(/from Q5/i)).toBeInTheDocument();
+    expect(screen.getByText(/↳ Q1/)).toBeInTheDocument();
+    expect(screen.getByText(/↳ Q5/)).toBeInTheDocument();
   });
 
   it("never leaks questions from later scenes", () => {

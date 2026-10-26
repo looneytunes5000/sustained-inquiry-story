@@ -112,35 +112,66 @@ describe("story logic", () => {
     expect(idsAt(7)).toContain("Q9");
   });
 
-  it("marks Q3 answered at scene 8 with an outcome line", () => {
-    const q3 = cardsAtScene(8).find((c) => c.id === "Q3")!;
-    expect(q3.status).toBe("answered");
-    expect(q3.outcome).toMatch(/bacteria/i);
+  it("settles Q9, Q1 and Q6 at scene 7, where the numbers are untangled", () => {
+    const at7 = cardsAtScene(7);
+    for (const id of ["Q9", "Q1", "Q6"]) {
+      expect(at7.find((c) => c.id === id)!.status).toBe("answered");
+    }
   });
 
-  it("adds Q11 at scene 9 and Q12 with Q8 discarded at scene 10", () => {
+  it("marks Q3 answered and Q10 unresolved at scene 8", () => {
+    const at8 = cardsAtScene(8);
+    expect(at8.find((c) => c.id === "Q3")!.status).toBe("answered");
+    expect(at8.find((c) => c.id === "Q3")!.outcome).toMatch(/bacteria/i);
+    expect(at8.find((c) => c.id === "Q10")!.status).toBe("open");
+  });
+
+  it("settles Q5, Q7 and Q2 at scene 9, the timeline scene", () => {
+    const at9 = cardsAtScene(9);
+    for (const id of ["Q5", "Q7", "Q2"]) {
+      expect(at9.find((c) => c.id === id)!.status).toBe("answered");
+    }
     expect(idsAt(9)).toContain("Q11");
-    expect(idsAt(9)).not.toContain("Q12");
+  });
+
+  it("discards Q8 and raises Q12 at scene 10", () => {
     const at10 = cardsAtScene(10);
     expect(at10.find((c) => c.id === "Q8")!.status).toBe("discarded");
     expect(at10.find((c) => c.id === "Q12")).toBeTruthy();
   });
 
-  it("resolves Q10 at scene 12 and adds Q13, Q14 by scene 14", () => {
-    // Q10 is raised at scene 12 ("Unresolved") and stays unresolved until the
-    // closing scene settles the trail.
-    expect(cardsAtScene(11).find((c) => c.id === "Q10")).toBeUndefined();
+  it("answers Q11 and sharpens Q3 at scene 11", () => {
+    const at11 = cardsAtScene(11);
+    expect(at11.find((c) => c.id === "Q11")!.status).toBe("answered");
+    expect(at11.find((c) => c.id === "Q3")!.outcome).toMatch(/drowning/i);
+  });
+
+  it("closes Q10 as unresolved at scene 12 and opens Q13/Q14", () => {
     expect(cardsAtScene(12).find((c) => c.id === "Q10")!.status).toBe("answered");
     expect(idsAt(13)).toContain("Q13");
     expect(idsAt(14)).toContain("Q14");
   });
 
-  it("settles the trail at scene 15 but leaves Q13 and Q14 open", () => {
-    const cards = cardsAtScene(15);
-    expect(cards).toHaveLength(14);
-    expect(cards.find((c) => c.id === "Q13")!.status).toBe("open");
-    expect(cards.find((c) => c.id === "Q14")!.status).toBe("open");
-    expect(cards.filter((c) => c.status === "answered").length).toBeGreaterThanOrEqual(8);
+  it("changes nothing at the closing scene — the wall is already complete", () => {
+    expect(JSON.stringify(cardsAtScene(15))).toBe(JSON.stringify(cardsAtScene(14)));
+    expect(cardsAtScene(15)).toHaveLength(14);
+    expect(cardsAtScene(15).find((c) => c.id === "Q13")!.status).toBe("raised");
+    expect(cardsAtScene(15).find((c) => c.id === "Q14")!.status).toBe("open");
+  });
+
+  it("spreads the settlements across scenes instead of dumping them at the end", () => {
+    // An answered/discarded note appears at each of the scenes that found
+    // something, not in one batch at the close.
+    const settledByScene = [7, 8, 9, 10, 11, 12].map(
+      (s) =>
+        cardsAtScene(s as Parameters<typeof cardsAtScene>[0]).filter(
+          (c) => c.status === "answered" || c.status === "discarded",
+        ).length,
+    );
+    for (let i = 1; i < settledByScene.length; i++) {
+      expect(settledByScene[i]).toBeGreaterThanOrEqual(settledByScene[i - 1]);
+    }
+    expect(settledByScene[0]).toBeGreaterThan(0);
   });
 
   it("unlocks only scenes at or before the furthest reached", () => {

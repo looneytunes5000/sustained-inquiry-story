@@ -157,7 +157,11 @@ export const STORY_SCENES: StoryScene[] = [
     image: "/story/scene-07.jpg",
     audio: "/story/scene-07.mp3",
     transcript: "",
-    reveals: { Q9: { status: "raised" } },
+    reveals: {
+      Q9: { status: "answered", outcome: "Two measures: 35 is the running average, 104 the single-sample limit." },
+      Q1: { status: "answered", outcome: "Latest result 61 — one number from one spot." },
+      Q6: { status: "answered", outcome: "“Clean” = under 100 bacteria/100 mL; the county checks it." },
+    },
   },
   {
     id: 8,
@@ -170,6 +174,10 @@ export const STORY_SCENES: StoryScene[] = [
         status: "answered",
         outcome: "Bacteria after rain (48-hour rule). Drowning is a second risk.",
       },
+      Q10: {
+        status: "open",
+        outcome: "Not found — so not used. Not claimed to be fake.",
+      },
     },
   },
   {
@@ -178,7 +186,12 @@ export const STORY_SCENES: StoryScene[] = [
     image: "/story/scene-09.jpg",
     audio: "/story/scene-09.mp3",
     transcript: "",
-    reveals: { Q11: { status: "raised" } },
+    reveals: {
+      Q11: { status: "raised" },
+      Q5: { status: "answered", outcome: "Monday sampling, one-day wait — Saturday's result is five days old." },
+      Q7: { status: "answered", outcome: "What a parent sees can be five days old." },
+      Q2: { status: "answered", outcome: "Weekends only, 11 to 5. An empty flagpole means nobody is watching." },
+    },
   },
   {
     id: 10,
@@ -197,7 +210,16 @@ export const STORY_SCENES: StoryScene[] = [
     image: "/story/scene-11.jpg",
     audio: "/story/scene-11.mp3",
     transcript: "",
-    reveals: {},
+    reveals: {
+      Q11: {
+        status: "answered",
+        outcome: "East end tested. West end, near the creek, never tested.",
+      },
+      Q3: {
+        status: "answered",
+        outcome: "Bacteria after rain explains the bad results; drowning still unanswered.",
+      },
+    },
   },
   {
     id: 12,
@@ -208,7 +230,7 @@ export const STORY_SCENES: StoryScene[] = [
     reveals: {
       Q10: {
         status: "answered",
-        outcome: "Not found, so not used. Not claimed to be fake.",
+        outcome: "Unresolved, not disproved. Not found, so not used.",
       },
     },
   },
@@ -218,7 +240,13 @@ export const STORY_SCENES: StoryScene[] = [
     image: "/story/scene-13.jpg",
     audio: "/story/scene-13.mp3",
     transcript: "",
-    reveals: { Q13: { status: "raised" } },
+    reveals: {
+      Q13: { status: "raised" },
+      Q12: {
+        status: "open",
+        outcome: "Missing the west end, the weather, lifeguard hours, and the age of the result.",
+      },
+    },
   },
   {
     id: 14,
@@ -226,7 +254,16 @@ export const STORY_SCENES: StoryScene[] = [
     image: "/story/scene-14.jpg",
     audio: "/story/scene-14.mp3",
     transcript: "",
-    reveals: { Q14: { status: "open" } },
+    reveals: {
+      Q14: {
+        status: "open",
+        outcome: "Open. A date on the sign could repeat the green “Good” problem.",
+      },
+      Q4: {
+        status: "parked",
+        outcome: "Parked, not dropped — the brother question.",
+      },
+    },
   },
   {
     id: 15,
@@ -234,18 +271,9 @@ export const STORY_SCENES: StoryScene[] = [
     image: "/story/scene-15.jpg",
     audio: "/story/scene-15.mp3",
     transcript: "",
-    reveals: {
-      Q1: { status: "answered", outcome: "35 average, 104 per sample, latest 61." },
-      Q2: { status: "answered", outcome: "Weekends only, 11 to 5. Empty flagpole means nobody watching." },
-      Q5: { status: "answered", outcome: "Monday sampling, one-day wait, Saturday result is five days old." },
-      Q6: { status: "answered", outcome: "Running average vs single-sample cutoff." },
-      Q7: { status: "answered", outcome: "What a parent sees is up to five days old." },
-      Q9: { status: "answered", outcome: "Two different measures; the AI did not say which applied." },
-      Q11: { status: "answered", outcome: "East end tested. West end, near the creek, never tested." },
-      Q12: { status: "answered", outcome: "Missing the west end, weather, lifeguard hours, and age." },
-      Q13: { status: "open", outcome: "Going to count." },
-      Q14: { status: "open", outcome: "Ask again when we have the data." },
-    },
+    // The closing scene restates the wall; it does not add to it. Everything
+    // on the board here was already settled by the scene that found it.
+    reveals: {},
   },
 ];
 
