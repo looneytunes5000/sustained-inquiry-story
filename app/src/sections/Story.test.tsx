@@ -102,7 +102,7 @@ describe("Story route", () => {
     await user.click(screen.getByRole("button", { name: /begin/i }));
 
     advanceAudioToEnd();
-    expect(await screen.findByRole("img", { name: "Would You Let Him Swim?" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Rules for Asking" })).toBeInTheDocument();
   });
 
   it("persists the furthest scene reached through saveResponse", async () => {
@@ -133,7 +133,7 @@ describe("Story route", () => {
 
     await user.click(screen.getByRole("button", { name: /^QFT/i }));
     expect(
-      await screen.findByRole("img", { name: "Rules for Asking" }),
+      await screen.findByRole("img", { name: "Sharper Questions" }),
     ).toBeInTheDocument();
   });
 
@@ -196,7 +196,7 @@ describe("Story route", () => {
     await user.click(screen.getByRole("button", { name: /start from the beginning/i }));
 
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(await screen.findByRole("img", { name: "Would You Let Him Swim?" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Rules for Asking" })).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     expect(await screen.findByRole("img", { name: "The Big Question" })).toBeInTheDocument();
@@ -237,11 +237,11 @@ describe("Story route", () => {
   });
 
   it("shows the end card once the final scene finishes", async () => {
-    mocks.responses = { "0": { story_furthest: "6" } };
+    mocks.responses = { "0": { story_furthest: "15" } };
     const user = userEvent.setup();
     renderStory();
 
-    await user.click(screen.getByRole("button", { name: /continue from scene 6/i }));
+    await user.click(screen.getByRole("button", { name: /continue from scene 15/i }));
     advanceAudioToEnd();
 
     expect(screen.getByRole("region", { name: /story end/i })).toBeInTheDocument();

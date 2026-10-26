@@ -100,6 +100,20 @@ export function useStoryAudio(src: string) {
     setMuted(element.muted);
   }, [element]);
 
+  /** Scrub within the current scene's audio. Setting currentTime also fires a
+   *  timeupdate in real browsers, but we set state directly so the slider
+   *  tracks the drag even where that event is throttled. */
+  const seek = useCallback(
+    (seconds: number) => {
+      if (!element) return;
+      const max = Number.isFinite(element.duration) ? element.duration : seconds;
+      const clamped = Math.min(Math.max(seconds, 0), max);
+      element.currentTime = clamped;
+      setElapsed(clamped);
+    },
+    [element],
+  );
+
   // Re-registers whenever the element identity changes, so an <audio> swap
   // cannot silently drop the ended listener.
   const onEnded = useCallback(
@@ -119,5 +133,20 @@ export function useStoryAudio(src: string) {
   /* `nonce` is the retry counter: it changes when a retry rebinds the element
      and swaps the src, so containers can re-trigger playback after a failed
      load. */
-  return { el, playing, muted, elapsed, duration, error, nonce, play, pause, replay, toggleMute, onEnded, retry };
+  return {
+    el,
+    playing,
+    muted,
+    elapsed,
+    duration,
+    error,
+    nonce,
+    play,
+    pause,
+    replay,
+    seek,
+    toggleMute,
+    onEnded,
+    retry,
+  };
 }

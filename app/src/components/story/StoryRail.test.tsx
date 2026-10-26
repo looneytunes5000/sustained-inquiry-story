@@ -31,12 +31,21 @@ describe("StoryRail (flanking note columns)", () => {
     expect(within(right as HTMLElement).queryByText("Q1")).not.toBeInTheDocument();
   });
 
-  it("shows the reframed wording under the original number", () => {
-    render(<StoryRail scene={4} />);
-    expect(
-      screen.getByText(/what hours are lifeguards on duty, and on which days\?/i),
-    ).toBeInTheDocument();
-    expect(screen.getAllByText(/reframed/i).length).toBeGreaterThan(0);
+  it("strikes through an answered question and shows what settled it", () => {
+    render(<StoryRail scene={8} />);
+    const q3 = screen.getByText("Q3").closest("article")!;
+    expect(q3).toHaveTextContent(/answered/i);
+    expect(q3).toHaveTextContent(/bacteria/i);
+    expect(within(q3).getByText("Safe from what?")).toHaveClass("line-through");
+  });
+
+  it("keeps an open question un-struck", () => {
+    render(<StoryRail scene={14} />);
+    const q14 = screen.getByText("Q14").closest("article")!;
+    expect(q14).toHaveTextContent(/open/i);
+    expect(within(q14).getByText(/would a sign showing test date/i)).not.toHaveClass(
+      "line-through",
+    );
   });
 
   it("shows lineage for questions born from another", () => {

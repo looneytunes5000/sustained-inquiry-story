@@ -62,12 +62,11 @@ describe("StoryTimeline (four-stage rail)", () => {
     expect(gather).toBeVisible();
   });
 
-  it("marks the unproduced stage as in production and non-clickable", async () => {
+  it("keeps the last stage locked until scene 10 is reached", async () => {
     const user = userEvent.setup();
-    const { onSelect, onLockedSelect } = renderRail({ furthest: 6 });
+    const { onSelect, onLockedSelect } = renderRail({ furthest: 9 });
     const critique = screen.getByRole("button", { name: /Critique & Revision/ });
     expect(critique).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByText(/in production/i)).toBeInTheDocument();
 
     await user.click(critique);
     expect(onLockedSelect).toHaveBeenCalled();

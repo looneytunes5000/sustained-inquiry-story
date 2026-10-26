@@ -88,9 +88,7 @@ export default function StoryTimeline({
                         ? "border-teal-deep bg-teal-deep text-white"
                         : done
                           ? "border-teal bg-teal/15 text-teal-deep"
-                          : stage.pending
-                            ? "border-dashed border-ink/25 bg-cream text-ink-soft"
-                            : "border-ink/25 bg-cream text-ink-soft"
+                          : "border-ink/25 bg-cream text-ink-soft"
                     }`}
                   >
                     {done ? (
@@ -105,11 +103,6 @@ export default function StoryTimeline({
                   <span className="whitespace-nowrap font-display text-[11px] font-semibold leading-tight sm:text-xs">
                     {stage.label}
                   </span>
-                  {stage.pending && (
-                    <span className="text-[9px] uppercase tracking-wide text-ink-soft">
-                      in production
-                    </span>
-                  )}
                 </button>
               </li>
             );

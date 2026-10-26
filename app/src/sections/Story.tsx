@@ -51,6 +51,9 @@ export default function Story() {
   const sceneDef = STORY_SCENES[scene - 1];
   const stage = stageForScene(scene);
   const audio = useStoryAudio(sceneDef.audio);
+  // A scene with two panels cross-fades to the second at its midpoint.
+  const showAlt =
+    !!sceneDef.imageAlt && audio.duration > 0 && audio.elapsed >= audio.duration / 2;
 
   // Furthest reached is monotonic: revisiting an earlier scene never relocks.
   // A ref (not the state) drives the comparison so the ended callback never
@@ -214,10 +217,11 @@ export default function Story() {
               </p>
             )}
 
+            {/* Video first in the DOM so any single-column fallback shows it
+                above the notes; explicit column placement keeps the flanking
+                layout on wide screens. */}
             <div className="mt-5 grid gap-x-4 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)_minmax(0,1fr)] lg:items-start">
-              <StoryRail scene={scene} />
-
-              <div className="order-1 min-w-0 lg:order-none lg:col-start-2">
+              <div className="min-w-0 lg:col-start-2 lg:row-start-1">
                 <section
                   aria-label="Big Question"
                   className="mb-3 rounded-lg border-l-4 border-marker bg-cream-deep/70 px-4 py-3"
@@ -227,6 +231,9 @@ export default function Story() {
                   </p>
                   <p className="mt-1 font-display text-[15px] leading-snug text-ink sm:text-base">
                     {BIG_QUESTION}
+                  </p>
+                  <p className="mt-1 text-[12px] text-ink-soft">
+                    Would you let your brother swim there?
                   </p>
                 </section>
 
@@ -242,6 +249,7 @@ export default function Story() {
                       scene={sceneDef}
                       captions={captions}
                       showError={audio.error}
+                      showAlt={showAlt}
                       onRetry={audio.retry}
                       onLeave={() => navigate("/")}
                     />
@@ -257,6 +265,16 @@ export default function Story() {
                   onToggleMute={audio.toggleMute}
                   onToggleCaptions={() => setCaptions((c) => !c)}
                   onExit={() => navigate("/")}
+                  onNext={() => {
+                    const next = nextScene(scene);
+                    if (next) {
+                      setScene(next);
+                      reach(next);
+                    } else {
+                      setPhase("ended");
+                    }
+                  }}
+                  onSeek={audio.seek}
                   elapsed={audio.elapsed}
                   duration={audio.duration}
                 />
@@ -265,6 +283,8 @@ export default function Story() {
                     rebind effect on re-render. */}
                 <audio ref={audio.el} hidden aria-hidden="true" />
               </div>
+
+              <StoryRail scene={scene} />
             </div>
           </>
         )}

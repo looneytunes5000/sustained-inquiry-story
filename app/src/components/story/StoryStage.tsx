@@ -9,24 +9,43 @@ export default function StoryStage({
   scene,
   captions,
   showError,
+  showAlt,
   onRetry,
   onLeave,
 }: {
   scene: StoryScene;
   captions: boolean;
   showError: boolean;
+  /* True once a scene with a second panel has played past its midpoint. */
+  showAlt?: boolean;
   onRetry: () => void;
   onLeave: () => void;
 }) {
+  const alt = showAlt && scene.imageAlt ? scene.imageAlt : null;
   return (
     <div className="relative">
       <figure className="overflow-hidden rounded-xl border border-ink/10 bg-white p-2 shadow-md">
-        <img
-          src={scene.image}
-          alt={scene.title}
-          className="block w-full rounded-lg"
-          draggable={false}
-        />
+        <div className="relative">
+          <img
+            src={scene.image}
+            alt={scene.title}
+            className={`block w-full rounded-lg transition-opacity duration-500 ${
+              alt ? "opacity-0" : "opacity-100"
+            }`}
+            draggable={false}
+          />
+          {scene.imageAlt && (
+            <img
+              src={scene.imageAlt}
+              alt=""
+              aria-hidden="true"
+              className={`absolute inset-0 size-full rounded-lg object-cover transition-opacity duration-500 ${
+                alt ? "opacity-100" : "opacity-0"
+              }`}
+              draggable={false}
+            />
+          )}
+        </div>
         <figcaption className="sr-only">{scene.title}</figcaption>
       </figure>
 

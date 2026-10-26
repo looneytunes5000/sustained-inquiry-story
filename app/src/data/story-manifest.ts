@@ -3,16 +3,15 @@
    Numbering follows the docx "Final trail" table (the canonical scheme);
    panel 6's artwork already prints Q7 for "how old is the information". */
 
-export type SceneId = 1 | 2 | 3 | 4 | 5 | 6;
+export type SceneId =
+  | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
 export type Stage = "Driving Question" | "QFT" | "Gather" | "Critique & Revision";
 
 export interface StageDef {
   id: Stage;
   label: string;
-  /* Scenes that belong to this stage, in play order. Empty means the stage has
-     no produced scenes yet and renders as "in production". */
+  /* Scenes that belong to this stage, in play order. */
   sceneIds: SceneId[];
-  pending?: boolean;
 }
 export type QuestionStatus =
   | "raised"
@@ -30,27 +29,37 @@ export interface NtkQuestion {
   status: QuestionStatus;
   fromId?: string;
   reframedAs?: string;
+  /* What settled an answered/discarded question, shown struck through. */
+  outcome?: string;
 }
 
 export interface StoryScene {
   id: SceneId;
   title: string;
   image: string;
+  /* Second panel sharing one narration track; cross-fades in mid-audio. */
+  imageAlt?: string;
   audio: string;
   transcript: string;
   reveals: Partial<Record<string, Partial<NtkQuestion>>>;
 }
 
 export const BIG_QUESTION =
+  "Design a way to help a parent decide whether to let a child swim here.";
+
+export const BIG_QUESTION_FULL =
   "Design a way to help a parent decide whether to let a child swim here, based on what the evidence can and can't tell them.";
 
-/* The four inquiry stages shown on the rail. Produced coverage is uneven: the
-   prototype stops inside Gather, and Critique & Revision has no scenes yet. */
+/* The four inquiry stages shown on the rail. All four now have scenes. */
 export const STAGES: StageDef[] = [
   { id: "Driving Question", label: "Driving Question", sceneIds: [1, 2] },
   { id: "QFT", label: "QFT", sceneIds: [3, 4, 5] },
-  { id: "Gather", label: "Gather", sceneIds: [6] },
-  { id: "Critique & Revision", label: "Critique & Revision", sceneIds: [], pending: true },
+  { id: "Gather", label: "Gather", sceneIds: [6, 7, 8, 9] },
+  {
+    id: "Critique & Revision",
+    label: "Critique & Revision",
+    sceneIds: [10, 11, 12, 13, 14, 15],
+  },
 ];
 
 /* Base texts/owners. `status` here is the status at reveal; later scenes patch
@@ -72,9 +81,11 @@ export const NTK_QUESTIONS: NtkQuestion[] = [
   { id: "Q14", text: "Would a sign showing test date, rain, and lifeguard hours change what parents decide?", owner: "", status: "open" },
 ];
 
-/* Reveal schedule (settled in the design review):
-   S1–S2 nothing. S3 Q1–Q5. S4 Q6, Q7 + reframes of Q2/Q3/Q4. S5 prioritise
-   Q6/Q3/Q7, park Q4. S6 Q8 + owner assignments. */
+/* Reveal schedule, following the artwork scene by scene:
+   S1 nothing · S2 Q1–Q5 · S3 nothing new · S4 Q6, Q7, Q4 parked ·
+   S5 Q6/Q3/Q7 prioritised · S6 Q8 · S7 Q9 · S8 Q3 answered · S9 Q11 ·
+   S10 Q12, Q8 discarded · S11 nothing new · S12 Q10 unresolved ·
+   S13 Q13 · S14 Q14 open · S15 outcomes settled. */
 export const STORY_SCENES: StoryScene[] = [
   {
     id: 1,
@@ -86,17 +97,9 @@ export const STORY_SCENES: StoryScene[] = [
   },
   {
     id: 2,
-    title: "Would You Let Him Swim?",
+    title: "Rules for Asking",
     image: "/story/scene-02.jpg",
     audio: "/story/scene-02.mp3",
-    transcript: "",
-    reveals: {},
-  },
-  {
-    id: 3,
-    title: "Rules for Asking",
-    image: "/story/scene-03.jpg",
-    audio: "/story/scene-03.mp3",
     transcript: "",
     reveals: {
       Q1: { status: "raised" },
@@ -107,52 +110,140 @@ export const STORY_SCENES: StoryScene[] = [
     },
   },
   {
-    id: 4,
+    id: 3,
     title: "Sharper Questions",
-    image: "/story/scene-04.jpg",
+    image: "/story/scene-03.jpg",
+    audio: "/story/scene-03.mp3",
+    transcript: "",
+    reveals: {},
+  },
+  {
+    id: 4,
+    title: "Three Questions on the Wall",
+    image: "/story/scene-04a.jpg",
+    imageAlt: "/story/scene-04b.jpg",
     audio: "/story/scene-04.mp3",
     transcript: "",
     reveals: {
-      Q2: {
-        status: "reframed",
-        reframedAs: "What hours are lifeguards on duty, and on which days?",
-      },
-      Q3: {
-        status: "reframed",
-        reframedAs: "Is bacteria the only risk to a swimmer here?",
-      },
-      Q4: {
-        status: "reframed",
-        reframedAs: "Is it safe for a 12-year-old who is an okay swimmer?",
-      },
       Q6: { status: "raised" },
       Q7: { status: "raised" },
-    },
-  },
-  {
-    id: 5,
-    title: "Three Questions on the Wall",
-    image: "/story/scene-05.jpg",
-    audio: "/story/scene-05.mp3",
-    transcript: "",
-    reveals: {
-      Q6: { status: "prioritised" },
-      Q3: { status: "prioritised" },
-      Q7: { status: "prioritised" },
       Q4: { status: "parked" },
     },
   },
   {
-    id: 6,
+    id: 5,
     title: "We Can Use AI?",
+    image: "/story/scene-05.jpg",
+    audio: "/story/scene-05.mp3",
+    transcript: "",
+    reveals: {
+      Q6: { status: "prioritised", owner: "Tom" },
+      Q3: { status: "prioritised", owner: "Priya" },
+      Q7: { status: "prioritised", owner: "Felix" },
+    },
+  },
+  {
+    id: 6,
+    title: "The Helpful Machine",
     image: "/story/scene-06.jpg",
     audio: "/story/scene-06.mp3",
     transcript: "",
+    reveals: { Q8: { status: "raised" } },
+  },
+  {
+    id: 7,
+    title: "35 or 104?",
+    image: "/story/scene-07.jpg",
+    audio: "/story/scene-07.mp3",
+    transcript: "",
+    reveals: { Q9: { status: "raised" } },
+  },
+  {
+    id: 8,
+    title: "Safe From What?",
+    image: "/story/scene-08.jpg",
+    audio: "/story/scene-08.mp3",
+    transcript: "",
     reveals: {
-      Q8: { status: "raised" },
-      Q6: { owner: "Tom" },
-      Q3: { owner: "Priya" },
-      Q7: { owner: "Felix" },
+      Q3: {
+        status: "answered",
+        outcome: "Bacteria after rain (48-hour rule). Drowning is a second risk.",
+      },
+    },
+  },
+  {
+    id: 9,
+    title: "Describing a Different Day",
+    image: "/story/scene-09.jpg",
+    audio: "/story/scene-09.mp3",
+    transcript: "",
+    reveals: { Q11: { status: "raised" } },
+  },
+  {
+    id: 10,
+    title: "What the Rating Is Missing",
+    image: "/story/scene-10.jpg",
+    audio: "/story/scene-10.mp3",
+    transcript: "",
+    reveals: {
+      Q8: { status: "discarded", outcome: "Yes, but it is the wrong question. Leads to Q12." },
+      Q12: { status: "raised" },
+    },
+  },
+  {
+    id: 11,
+    title: "A Hint, Not Proof",
+    image: "/story/scene-11.jpg",
+    audio: "/story/scene-11.mp3",
+    transcript: "",
+    reveals: {},
+  },
+  {
+    id: 12,
+    title: "Unresolved",
+    image: "/story/scene-12.jpg",
+    audio: "/story/scene-12.mp3",
+    transcript: "",
+    reveals: {
+      Q10: {
+        status: "answered",
+        outcome: "Not found, so not used. Not claimed to be fake.",
+      },
+    },
+  },
+  {
+    id: 13,
+    title: "Which Parts Did You Assume?",
+    image: "/story/scene-13.jpg",
+    audio: "/story/scene-13.mp3",
+    transcript: "",
+    reveals: { Q13: { status: "raised" } },
+  },
+  {
+    id: 14,
+    title: "What Would Make You Wrong?",
+    image: "/story/scene-14.jpg",
+    audio: "/story/scene-14.mp3",
+    transcript: "",
+    reveals: { Q14: { status: "open" } },
+  },
+  {
+    id: 15,
+    title: "What the Wall Finally Said",
+    image: "/story/scene-15.jpg",
+    audio: "/story/scene-15.mp3",
+    transcript: "",
+    reveals: {
+      Q1: { status: "answered", outcome: "35 average, 104 per sample, latest 61." },
+      Q2: { status: "answered", outcome: "Weekends only, 11 to 5. Empty flagpole means nobody watching." },
+      Q5: { status: "answered", outcome: "Monday sampling, one-day wait, Saturday result is five days old." },
+      Q6: { status: "answered", outcome: "Running average vs single-sample cutoff." },
+      Q7: { status: "answered", outcome: "What a parent sees is up to five days old." },
+      Q9: { status: "answered", outcome: "Two different measures; the AI did not say which applied." },
+      Q11: { status: "answered", outcome: "East end tested. West end, near the creek, never tested." },
+      Q12: { status: "answered", outcome: "Missing the west end, weather, lifeguard hours, and age." },
+      Q13: { status: "open", outcome: "Going to count." },
+      Q14: { status: "open", outcome: "Ask again when we have the data." },
     },
   },
 ];

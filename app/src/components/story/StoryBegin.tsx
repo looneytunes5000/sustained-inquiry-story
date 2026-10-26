@@ -12,16 +12,24 @@ export default function StoryBegin({
   onRestart: () => void;
 }) {
   return (
-    <div className="mx-auto max-w-xl py-16 text-center">
+    <div className="mx-auto max-w-2xl py-10 text-center">
       <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-deep">
-        Sustained inquiry · a six-scene story
+        Sustained inquiry · the opening
       </p>
+      <video
+        src="/story/opening.mp4"
+        controls
+        playsInline
+        preload="metadata"
+        aria-label="Story opening"
+        className="mx-auto mt-5 w-full max-w-xl overflow-hidden rounded-xl border border-ink/10 bg-black shadow-md"
+      />
       <h2 className="mt-3 font-display text-4xl leading-tight text-plum">
         Would you let your brother swim there?
       </h2>
       <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
-        One class, one big question, six scenes. Watch their questions change as they go —
-        the big question never does.
+        One class, one driving question, fifteen scenes. Watch their questions change as
+        they go — the big question never does.
       </p>
       <div className="mt-8 flex flex-col items-center gap-3">
         {resumeFrom ? (
@@ -51,7 +59,7 @@ export default function StoryBegin({
           </button>
         )}
       </div>
-      <p className="mt-6 text-xs text-ink-soft">About 2 minutes · sound on</p>
+      <p className="mt-6 text-xs text-ink-soft">About 3 minutes · sound on</p>
     </div>
   );
 }

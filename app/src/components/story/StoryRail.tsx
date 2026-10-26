@@ -55,9 +55,7 @@ function NoteColumn({
     <aside
       aria-label={`Questions ${side === "left" ? "on the left" : "on the right"}`}
       className={`flex min-w-0 flex-col gap-2 ${
-        side === "left"
-          ? "order-2 lg:order-none lg:col-start-1"
-          : "order-3 lg:order-none lg:col-start-3"
+        side === "left" ? "lg:col-start-1 lg:row-start-1" : "lg:col-start-3 lg:row-start-1"
       }`}
     >
       <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-teal-deep">
@@ -71,7 +69,11 @@ function NoteColumn({
       )}
 
       <AnimatePresence initial={false}>
-        {cards.map((q, i) => (
+        {cards.map((q, i) => {
+          // Settled questions stay on the wall but fade back, so the live
+          // ones read first while the trail of what was answered stays visible.
+          const settled = q.status === "answered" || q.status === "discarded";
+          return (
           <motion.article
             key={q.id}
             layout={!reduced}
@@ -80,7 +82,9 @@ function NoteColumn({
             exit={reduced ? undefined : { opacity: 0, scale: 0.96 }}
             transition={reduced ? { duration: 0 } : { duration: 0.28, ease: "easeOut" }}
             style={{ rotate: `${(i + (side === "left" ? 0 : 1)) % 2 === 0 ? -1.1 : 1.1}deg` }}
-            className="story-note rounded-md border border-note-edge bg-note p-3 shadow-sm"
+            className={`story-note rounded-md border border-note-edge p-3 shadow-sm ${
+              settled ? "bg-note/45 opacity-75" : "bg-note"
+            }`}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="font-display text-[11px] font-bold text-plum">{q.id}</span>
@@ -92,18 +96,38 @@ function NoteColumn({
                 {q.status}
               </span>
             </div>
-            <p className="mt-1 text-[13px] leading-snug text-ink">{q.text}</p>
+            <p
+              className={`mt-1 text-[13px] leading-snug ${
+                settled ? "text-ink-soft line-through decoration-ink/40" : "text-ink"
+              }`}
+            >
+              {q.text}
+            </p>
             {q.reframedAs && (
               <p className="mt-1 text-[12px] italic leading-snug text-ink-soft">
                 now: {q.reframedAs}
+              </p>
+            )}
+            {q.outcome && (
+              <p className="mt-1.5 border-t border-ink/10 pt-1 text-[11px] leading-snug text-ink-soft">
+                <span className="font-semibold text-teal-deep">
+                  {q.status === "discarded" ? "dropped: " : "→ "}
+                </span>
+                {q.outcome}
               </p>
             )}
             <p className="mt-1.5 text-[10px] text-ink-soft">
               {q.fromId && <span className="mr-2">↳ from {q.fromId}</span>}
               {q.owner && <span>{q.owner}</span>}
             </p>
+            {settled && (
+              <span className="sr-only">
+                {q.status === "discarded" ? "Discarded" : "Answered"}
+              </span>
+            )}
           </motion.article>
-        ))}
+          );
+        })}
       </AnimatePresence>
     </aside>
   );

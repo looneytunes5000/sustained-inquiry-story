@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Captions, Pause, Play, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import { Captions, Pause, Play, RotateCcw, SkipForward, Volume2, VolumeX, X } from "lucide-react";
 
 const fmt = (s: number) => {
   if (!Number.isFinite(s)) return "0:00";
@@ -41,6 +41,8 @@ export default function StoryPlayer({
   onToggleMute,
   onToggleCaptions,
   onExit,
+  onNext,
+  onSeek,
   elapsed,
   duration,
 }: {
@@ -52,10 +54,11 @@ export default function StoryPlayer({
   onToggleMute: () => void;
   onToggleCaptions: () => void;
   onExit: () => void;
+  onNext: () => void;
+  onSeek: (seconds: number) => void;
   elapsed: number;
   duration: number;
 }) {
-  const pct = duration > 0 ? Math.min(100, (elapsed / duration) * 100) : 0;
 
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-ink/10 bg-white px-2 py-1.5 shadow-sm">
@@ -65,12 +68,25 @@ export default function StoryPlayer({
       <IconButton label="Replay this scene" onClick={onReplay}>
         <RotateCcw size={16} />
       </IconButton>
+      <IconButton label="Fast forward to the next scene" onClick={onNext}>
+        <SkipForward size={18} />
+      </IconButton>
 
       <div className="mx-1 flex min-w-24 flex-1 items-center gap-2">
         <span className="text-[11px] tabular-nums text-ink-soft">{fmt(elapsed)}</span>
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/10">
-          <div className="h-full rounded-full bg-teal" style={{ width: `${pct}%` }} />
-        </div>
+        <input
+          type="range"
+          min={0}
+          max={duration > 0 ? duration : 0}
+          step={0.1}
+          value={Math.min(elapsed, duration || 0)}
+          onChange={(e) => onSeek(Number(e.target.value))}
+          aria-label="Seek within this scene"
+          aria-valuetext={`${fmt(elapsed)} of ${fmt(duration)}`}
+          disabled={duration <= 0}
+          className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-ink/10 accent-teal disabled:cursor-not-allowed"
+          style={{ accentColor: "var(--color-teal)" }}
+        />
         <span className="text-[11px] tabular-nums text-ink-soft">{fmt(duration)}</span>
       </div>
 

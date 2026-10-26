@@ -14,7 +14,8 @@ export interface WallCard extends NtkQuestion {
   revealedAt: SceneId;
 }
 
-const SCENE_IDS: SceneId[] = [1, 2, 3, 4, 5, 6];
+const SCENE_IDS: SceneId[] = STORY_SCENES.map((s) => s.id);
+const LAST_SCENE: SceneId = SCENE_IDS[SCENE_IDS.length - 1];
 
 /** Applied patches are cumulative only up to `scene`, never beyond it, so
  *  jumping back shows exactly the same wall as watching forwards. */
@@ -45,18 +46,18 @@ export function stageForScene(scene: SceneId): StageDef {
   return stage;
 }
 
-/** A stage is reachable once its opening scene has been reached. Pending
- *  stages have no scenes, so they are never reachable. */
+/** A stage is reachable once its opening scene has been reached. */
 export function isStageUnlocked(stage: StageDef, furthest: SceneId): boolean {
   const first = stage.sceneIds[0];
-  return !stage.pending && first !== undefined && first <= furthest;
+  return first !== undefined && first <= furthest;
 }
 
 export function nextScene(scene: SceneId): SceneId | null {
-  return scene < 6 ? ((scene + 1) as SceneId) : null;
+  return scene < LAST_SCENE ? ((scene + 1) as SceneId) : null;
 }
 
-const clampScene = (n: number): SceneId => Math.min(Math.max(n, 1), 6) as SceneId;
+const clampScene = (n: number): SceneId =>
+  Math.min(Math.max(n, 1), LAST_SCENE) as SceneId;
 
 /** Furthest reached, read from the generic responses store. The DB column is an
  *  integer and 0 is not a real section, so ["0"] is the story's reserved slot. */
