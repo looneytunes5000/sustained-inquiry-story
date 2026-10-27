@@ -62,8 +62,8 @@ describe("story manifest", () => {
     ]);
   });
 
-  it("splits the stages 2 / 3 / 4 / 6", () => {
-    expect(STAGES.map((s) => s.sceneIds.length)).toEqual([2, 3, 4, 6]);
+  it("splits the stages 1 / 3 / 6 / 5", () => {
+    expect(STAGES.map((s) => s.sceneIds.length)).toEqual([1, 3, 6, 5]);
   });
 });
 
@@ -231,24 +231,23 @@ describe("story logic", () => {
 
   it("maps each scene to its stage", () => {
     expect(stageForScene(1).id).toBe("Driving Question");
-    expect(stageForScene(2).id).toBe("Driving Question");
-    expect(stageForScene(3).id).toBe("QFT");
-    expect(stageForScene(5).id).toBe("QFT");
-    expect(stageForScene(6).id).toBe("Gather");
-    expect(stageForScene(9).id).toBe("Gather");
-    expect(stageForScene(10).id).toBe("Critique & Revision");
+    expect(stageForScene(2).id).toBe("QFT");
+    expect(stageForScene(4).id).toBe("QFT");
+    expect(stageForScene(5).id).toBe("Gather");
+    expect(stageForScene(10).id).toBe("Gather");
+    expect(stageForScene(11).id).toBe("Critique & Revision");
     expect(stageForScene(15).id).toBe("Critique & Revision");
   });
 
   it("unlocks stages by their opening scene", () => {
     const [driving, qft, gather, critique] = STAGES;
     expect(isStageUnlocked(driving, 1)).toBe(true);
-    expect(isStageUnlocked(qft, 2)).toBe(false);
-    expect(isStageUnlocked(qft, 3)).toBe(true);
-    expect(isStageUnlocked(gather, 5)).toBe(false);
-    expect(isStageUnlocked(gather, 6)).toBe(true);
-    expect(isStageUnlocked(critique, 9)).toBe(false);
-    expect(isStageUnlocked(critique, 10)).toBe(true);
+    expect(isStageUnlocked(qft, 1)).toBe(false);
+    expect(isStageUnlocked(qft, 2)).toBe(true);
+    expect(isStageUnlocked(gather, 4)).toBe(false);
+    expect(isStageUnlocked(gather, 5)).toBe(true);
+    expect(isStageUnlocked(critique, 10)).toBe(false);
+    expect(isStageUnlocked(critique, 11)).toBe(true);
   });
 
   it("round-trips furthest through the responses store", () => {

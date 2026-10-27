@@ -131,9 +131,10 @@ describe("Story route", () => {
     renderStory();
     await user.click(screen.getByRole("button", { name: /start from the beginning/i }));
 
+    // QFT now opens at scene 2.
     await user.click(screen.getByRole("button", { name: /^QFT/i }));
     expect(
-      await screen.findByRole("img", { name: "Sharper Questions" }),
+      await screen.findByRole("img", { name: "Rules for Asking" }),
     ).toBeInTheDocument();
   });
 

@@ -1,13 +1,15 @@
+import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Play } from "lucide-react";
 
 /** Begin gate: the user gesture browsers require before narration may play,
  *  plus the expectations and the resume fork.
  *
- *  The opening clip autoplays on a loop. Browsers only allow that while the
- *  element is muted, so it starts silent with native controls left in place
- *  for anyone who wants sound. Visitors who asked their system for reduced
- *  motion get a still poster and press play themselves. */
+ *  The opening clip loops, with sound. Browsers refuse audible autoplay until
+ *  the page has been interacted with, so the attempt is unmuted first and
+ *  falls back to a muted loop if it is refused — the clip always plays, and
+ *  the native controls let anyone turn the sound on. Visitors who asked for
+ *  reduced motion get a still poster instead. */
 export default function StoryBegin({
   resumeFrom,
   onBegin,
@@ -18,33 +20,38 @@ export default function StoryBegin({
   onRestart: () => void;
 }) {
   const reduced = useReducedMotion();
+  const video = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const el = video.current;
+    if (!el || reduced) return;
+    el.muted = false;
+    const attempt = el.play();
+    if (attempt && typeof attempt.catch === "function") {
+      attempt.catch(() => {
+        // Audible autoplay refused: keep the loop, give up the sound.
+        el.muted = true;
+        void el.play().catch(() => {});
+      });
+    }
+  }, [reduced]);
 
   return (
     <div className="mx-auto max-w-2xl py-10 text-center">
-      <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-orange-deep">
-        Sustained inquiry · the opening
-      </p>
       <video
+        ref={video}
         src="/story/opening.mp4"
         autoPlay={!reduced}
         loop
-        muted
-        controls
         playsInline
+        controls
         preload="auto"
         aria-label="Story opening"
-        className="mx-auto mt-5 w-full max-w-xl overflow-hidden rounded-xl border border-ink/10 bg-black shadow-md"
+        className="mx-auto w-full max-w-xl overflow-hidden rounded-xl border border-ink/10 bg-black shadow-md"
       />
-      <p className="mt-1.5 text-[11px] text-ink-soft">
-        {reduced ? "Press play to watch the opening." : "Sound is off until you press Begin."}
-      </p>
-      <h2 className="mt-3 font-display text-4xl leading-tight text-plum">
+      <h2 className="mt-4 font-display text-4xl leading-tight text-plum">
         Would you let your brother swim there?
       </h2>
-      <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
-        One class, one driving question, fifteen scenes. Watch their questions change as
-        they go — the big question never does.
-      </p>
       <div className="mt-8 flex flex-col items-center gap-3">
         {resumeFrom ? (
           <>

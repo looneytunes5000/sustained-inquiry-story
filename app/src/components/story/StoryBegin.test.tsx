@@ -1,5 +1,5 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import StoryBegin from "./StoryBegin";
 
 afterEach(cleanup);
@@ -7,14 +7,28 @@ afterEach(cleanup);
 const noop = () => {};
 
 describe("StoryBegin", () => {
-  it("autoplays the opening clip on a loop, muted", () => {
+  it("autoplays the opening clip on a loop", () => {
     render(<StoryBegin resumeFrom={null} onBegin={noop} onRestart={noop} />);
     const video = screen.getByLabelText(/story opening/i) as HTMLVideoElement;
-    // Autoplay is only permitted while muted, so this pair must both hold.
     expect(video).toHaveAttribute("autoplay");
-    expect(video).toHaveProperty("muted", true);
     expect(video).toHaveAttribute("loop");
     expect(video).toHaveAttribute("playsinline");
+  });
+
+  it("tries audible playback and falls back to muted when refused", async () => {
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockRejectedValueOnce(new Error("NotAllowedError"))
+      .mockResolvedValue(undefined);
+
+    render(<StoryBegin resumeFrom={null} onBegin={noop} onRestart={noop} />);
+    const video = screen.getByLabelText(/story opening/i) as HTMLVideoElement;
+
+    // First attempt is unmuted; after the refusal the element is muted and
+    // played again so the loop still runs.
+    await waitFor(() => expect(play).toHaveBeenCalledTimes(2));
+    expect(video.muted).toBe(true);
+    play.mockRestore();
   });
 
   it("keeps native controls so the viewer can turn sound on", () => {

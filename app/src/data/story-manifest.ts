@@ -56,13 +56,13 @@ export const BIG_QUESTION_FULL =
 
 /* The four inquiry stages shown on the rail. All four now have scenes. */
 export const STAGES: StageDef[] = [
-  { id: "Driving Question", label: "Driving Question", sceneIds: [1, 2] },
-  { id: "QFT", label: "QFT", sceneIds: [3, 4, 5] },
-  { id: "Gather", label: "Gather", sceneIds: [6, 7, 8, 9] },
+  { id: "Driving Question", label: "Driving Question", sceneIds: [1] },
+  { id: "QFT", label: "QFT", sceneIds: [2, 3, 4] },
+  { id: "Gather", label: "Gather", sceneIds: [5, 6, 7, 8, 9, 10] },
   {
     id: "Critique & Revision",
     label: "Critique & Revision",
-    sceneIds: [10, 11, 12, 13, 14, 15],
+    sceneIds: [11, 12, 13, 14, 15],
   },
 ];
 
