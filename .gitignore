@@ -9,3 +9,11 @@ spec_tables.txt
 pbl-resources-full.png
 # verification screenshots (demo/QA artifacts, not source)
 [0-9][0-9]-*.png
+
+# raw story media lives in app/public/story; the drop folder keeps only the script
+story/*.jpg
+story/*.mp3
+story/*.mp4
+# agent scratch
+.claude/
+.superpowers/

@@ -80,7 +80,7 @@ export default function StoryBegin({
           </button>
         )}
       </div>
-      <p className="mt-6 text-xs text-ink-soft">About 3 minutes</p>
+      <p className="mt-6 text-xs text-ink-soft">About 8 minutes</p>
     </div>
   );
 }

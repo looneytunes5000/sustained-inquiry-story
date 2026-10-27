@@ -1,3 +1,5 @@
+import { assetUrl } from "./asset";
+
 /* Story content. Wording is verbatim from story/Story 2.docx — do not
    paraphrase. Scene titles and UI labels are the only authored copy.
    Numbering follows the docx "Final trail" table (the canonical scheme);
@@ -101,16 +103,16 @@ export const STORY_SCENES: StoryScene[] = [
   {
     id: 1,
     title: "The Big Question",
-    image: "/story/scene-01.jpg",
-    audio: "/story/scene-01.mp3",
+    image: assetUrl("/story/scene-01.jpg"),
+    audio: assetUrl("/story/scene-01.mp3"),
     transcript: "",
     reveals: {},
   },
   {
     id: 2,
     title: "Rules for Asking",
-    image: "/story/scene-02.jpg",
-    audio: "/story/scene-02.mp3",
+    image: assetUrl("/story/scene-02.jpg"),
+    audio: assetUrl("/story/scene-02.mp3"),
     transcript: "",
     reveals: {
       Q1: { status: "raised" },
@@ -123,17 +125,17 @@ export const STORY_SCENES: StoryScene[] = [
   {
     id: 3,
     title: "Sharper Questions",
-    image: "/story/scene-03.jpg",
-    audio: "/story/scene-03.mp3",
+    image: assetUrl("/story/scene-03.jpg"),
+    audio: assetUrl("/story/scene-03.mp3"),
     transcript: "",
     reveals: {},
   },
   {
     id: 4,
     title: "Three Questions on the Wall",
-    image: "/story/scene-04a.jpg",
-    imageAlt: "/story/scene-04b.jpg",
-    audio: "/story/scene-04.mp3",
+    image: assetUrl("/story/scene-04a.jpg"),
+    imageAlt: assetUrl("/story/scene-04b.jpg"),
+    audio: assetUrl("/story/scene-04.mp3"),
     transcript: "",
     reveals: {
       Q6: { status: "prioritised" },
@@ -145,8 +147,8 @@ export const STORY_SCENES: StoryScene[] = [
   {
     id: 5,
     title: "We Can Use AI?",
-    image: "/story/scene-05.jpg",
-    audio: "/story/scene-05.mp3",
+    image: assetUrl("/story/scene-05.jpg"),
+    audio: assetUrl("/story/scene-05.mp3"),
     transcript: "",
     reveals: {
       Q6: { owner: "Tom" },
@@ -157,16 +159,16 @@ export const STORY_SCENES: StoryScene[] = [
   {
     id: 6,
     title: "The Helpful Machine",
-    image: "/story/scene-06.jpg",
-    audio: "/story/scene-06.mp3",
+    image: assetUrl("/story/scene-06.jpg"),
+    audio: assetUrl("/story/scene-06.mp3"),
     transcript: "",
     reveals: { Q8: { status: "raised" } },
   },
   {
     id: 7,
     title: "35 or 104?",
-    image: "/story/scene-07.jpg",
-    audio: "/story/scene-07.mp3",
+    image: assetUrl("/story/scene-07.jpg"),
+    audio: assetUrl("/story/scene-07.mp3"),
     transcript: "",
     reveals: {
       Q9: { status: "answered", outcome: "Two limits, not one: 35 average, 104 single sample." },
@@ -177,8 +179,8 @@ export const STORY_SCENES: StoryScene[] = [
   {
     id: 8,
     title: "Safe From What?",
-    image: "/story/scene-08.jpg",
-    audio: "/story/scene-08.mp3",
+    image: assetUrl("/story/scene-08.jpg"),
+    audio: assetUrl("/story/scene-08.mp3"),
     transcript: "",
     reveals: {
       Q3: {
@@ -194,8 +196,8 @@ export const STORY_SCENES: StoryScene[] = [
   {
     id: 9,
     title: "Describing a Different Day",
-    image: "/story/scene-09.jpg",
-    audio: "/story/scene-09.mp3",
+    image: assetUrl("/story/scene-09.jpg"),
+    audio: assetUrl("/story/scene-09.mp3"),
     transcript: "",
     reveals: {
       Q11: { status: "raised" },
@@ -207,8 +209,8 @@ export const STORY_SCENES: StoryScene[] = [
   {
     id: 10,
     title: "What the Rating Is Missing",
-    image: "/story/scene-10.jpg",
-    audio: "/story/scene-10.mp3",
+    image: assetUrl("/story/scene-10.jpg"),
+    audio: assetUrl("/story/scene-10.mp3"),
     transcript: "",
     reveals: {
       Q8: { status: "discarded", outcome: "Yes — but the wrong question. See Q12." },
@@ -218,8 +220,8 @@ export const STORY_SCENES: StoryScene[] = [
   {
     id: 11,
     title: "A Hint, Not Proof",
-    image: "/story/scene-11.jpg",
-    audio: "/story/scene-11.mp3",
+    image: assetUrl("/story/scene-11.jpg"),
+    audio: assetUrl("/story/scene-11.mp3"),
     transcript: "",
     reveals: {
       Q11: {
@@ -237,8 +239,8 @@ export const STORY_SCENES: StoryScene[] = [
   {
     id: 12,
     title: "Unresolved",
-    image: "/story/scene-12.jpg",
-    audio: "/story/scene-12.mp3",
+    image: assetUrl("/story/scene-12.jpg"),
+    audio: assetUrl("/story/scene-12.mp3"),
     transcript: "",
     reveals: {
       Q10: {
@@ -250,8 +252,8 @@ export const STORY_SCENES: StoryScene[] = [
   {
     id: 13,
     title: "Which Parts Did You Assume?",
-    image: "/story/scene-13.jpg",
-    audio: "/story/scene-13.mp3",
+    image: assetUrl("/story/scene-13.jpg"),
+    audio: assetUrl("/story/scene-13.mp3"),
     transcript: "",
     reveals: {
       Q13: { status: "raised" },
@@ -266,8 +268,8 @@ export const STORY_SCENES: StoryScene[] = [
   {
     id: 14,
     title: "What Would Make You Wrong?",
-    image: "/story/scene-14.jpg",
-    audio: "/story/scene-14.mp3",
+    image: assetUrl("/story/scene-14.jpg"),
+    audio: assetUrl("/story/scene-14.mp3"),
     transcript: "",
     reveals: {
       Q14: {
@@ -285,8 +287,8 @@ export const STORY_SCENES: StoryScene[] = [
   {
     id: 15,
     title: "What the Wall Finally Said",
-    image: "/story/scene-15.jpg",
-    audio: "/story/scene-15.mp3",
+    image: assetUrl("/story/scene-15.jpg"),
+    audio: assetUrl("/story/scene-15.mp3"),
     transcript: "",
     // The closing scene restates the wall; it does not add to it. Everything
     // on the board here was already settled by the scene that found it.

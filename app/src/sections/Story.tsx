@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useSession } from "../session";
 import {
   BIG_QUESTION,
@@ -36,9 +36,48 @@ const STORY_FIELD = "story_furthest";
  * never calls play() itself — the Begin click is the user gesture, and every
  * scene change re-triggers play() from here.
  */
-export default function Story() {
+export interface StoryShell {
+  /* Whether the host is still resolving who the viewer is. */
+  ready: boolean;
+  /* False sends the viewer away (the app's session gate); the standalone
+   * build has no gate and always reports true. */
+  admitted: boolean;
+  responses: Record<string, Record<string, string>>;
+  saveFurthest: (value: string) => void;
+  exit: () => void;
+  /* Rendered instead of the Begin gate's own intro copy, if the host has one. */
+  exitLabel?: string;
+}
+
+/** The app's binding: session-backed progress, and "/" as the exit. */
+export function useAppStoryShell(): StoryShell {
   const { ready, user, responses, saveResponse } = useSession();
   const navigate = useNavigate();
+
+  // Stable identities: the screen keys effects on these, so a fresh function
+  // every render would re-bind the keyboard listener on each paint.
+  const saveFurthest = useCallback(
+    (value: string) => {
+      // Best-effort: session state stays correct even if the PUT fails.
+      saveResponse(0, STORY_FIELD, value).catch(() => {});
+    },
+    [saveResponse],
+  );
+  const exit = useCallback(() => navigate("/"), [navigate]);
+
+  return useMemo(
+    () => ({ ready, admitted: !!user, responses, saveFurthest, exit, exitLabel: "Back" }),
+    [ready, user, responses, saveFurthest, exit],
+  );
+}
+
+/**
+ * The story screen. Everything below is host-agnostic: the app and the
+ * published standalone build render this same component and differ only in
+ * the shell passed in.
+ */
+export default function Story({ shell }: { shell: StoryShell }) {
+  const { ready, admitted, responses, saveFurthest, exit, exitLabel = "Back" } = shell;
   const reduced = useReducedMotion();
 
   const savedFurthest = useMemo(() => furthestFromResponses(responses), [responses]);
@@ -65,11 +104,9 @@ export default function Story() {
       if (id <= furthestRef.current) return;
       furthestRef.current = id;
       setFurthest(id);
-      // Story-only failure is swallowed: persistence is best-effort, session
-      // state stays correct either way, and the screen must not surface it.
-      saveResponse(0, STORY_FIELD, String(id)).catch(() => {});
+      saveFurthest(String(id));
     },
-    [saveResponse],
+    [saveFurthest],
   );
 
   /** Manual scene stepping (buttons and arrow keys). Going forward through
@@ -153,12 +190,12 @@ export default function Story() {
       } else if (e.key.toLowerCase() === "m") {
         audio.toggleMute();
       } else if (e.key === "Escape") {
-        navigate("/");
+        exit();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [phase, scene, stepTo, audio.playing, audio.play, audio.pause, audio.toggleMute, navigate]);
+  }, [phase, scene, stepTo, audio.playing, audio.play, audio.pause, audio.toggleMute, exit]);
 
   if (!ready) {
     return (
@@ -171,17 +208,24 @@ export default function Story() {
       </main>
     );
   }
-  if (!user) return <Navigate to="/" replace state={{ from: "/story" }} />;
+  // The app's shell redirects itself when unadmitted; this is a belt-and-
+  // braces guard for any other host. Navigation belongs in an effect — calling
+  // it during render makes React Router warn and can drop the update.
+  useEffect(() => {
+    if (ready && !admitted) exit();
+  }, [ready, admitted, exit]);
+
+  if (!admitted) return null;
 
   return (
     <main className="story-paper min-h-screen">
       <header className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         <button
           type="button"
-          onClick={() => navigate("/")}
+          onClick={() => exit()}
           className="inline-flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-plum"
         >
-          <ArrowLeft size={16} aria-hidden="true" /> Back
+          <ArrowLeft size={16} aria-hidden="true" /> {exitLabel}
         </button>
         <h1 className="font-display text-base text-plum sm:text-lg">
           Sustained Inquiry · The Story
@@ -254,7 +298,7 @@ export default function Story() {
                       showError={audio.error}
                       showAlt={showAlt}
                       onRetry={audio.retry}
-                      onLeave={() => navigate("/")}
+                      onLeave={() => exit()}
                     />
                   </motion.div>
                 </AnimatePresence>
@@ -267,7 +311,7 @@ export default function Story() {
                   onReplay={audio.replay}
                   onToggleMute={audio.toggleMute}
                   onToggleCaptions={() => setCaptions((c) => !c)}
-                  onExit={() => navigate("/")}
+                  onExit={() => exit()}
                   onPrev={() => stepTo(prevScene(scene))}
                   onNext={() => stepTo(nextScene(scene))}
                   canPrev={scene > 1}
@@ -292,7 +336,7 @@ export default function Story() {
               setScene(1);
               setPhase("playing");
             }}
-            onExit={() => navigate("/")}
+            onExit={() => exit()}
           />
         )}
       </div>

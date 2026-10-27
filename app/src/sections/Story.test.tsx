@@ -2,7 +2,7 @@ import { cleanup, render, screen, act, fireEvent } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import Story from "./Story";
+import Story, { useAppStoryShell } from "./Story";
 
 const mocks = vi.hoisted(() => ({
   ready: true,
@@ -20,11 +20,16 @@ vi.mock("../session", () => ({
   }),
 }));
 
+/** Mirrors App's StoryRoute: binds the screen to the (mocked) session. */
+function StoryRoute() {
+  return <Story shell={useAppStoryShell()} />;
+}
+
 function renderStory() {
   return render(
     <MemoryRouter initialEntries={["/story"]}>
       <Routes>
-        <Route path="/story" element={<Story />} />
+        <Route path="/story" element={<StoryRoute />} />
         <Route path="/" element={<h1>Landing</h1>} />
       </Routes>
     </MemoryRouter>,
