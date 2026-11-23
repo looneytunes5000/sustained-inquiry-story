@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIFT Search Simulator — PBL Facilitation Series</title>
+<meta name="description" content="Practise the SIFT fact-checking moves on a simulated search about GPT-5's context window.">
+<style>
+:root{--or:#EC693A;--pe:#FDEBDD;--pe2:#FFF4EC;--te:#1A9BA0;--nv:#002060;--ink:#2B2B2B;--gr:#6B7280;--ok:#2E8B57;--bad:#C0392B;--line:#E9DCD2}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#FBF7F3}
+header{background:#fff;border-bottom:3px solid var(--or);padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;color:var(--or);font-family:"Berlin Sans FB Demi","Segoe UI",sans-serif}
+header .sub{color:var(--gr);font-size:14px}
+header .home{font-size:14px;color:var(--te);text-decoration:none;margin-left:8px}
+header .home:hover{text-decoration:underline}
+.steps{display:flex;gap:6px;margin-left:auto}
+.steps span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--or);color:var(--or);background:#fff;font-size:16px}
+.steps span.on{background:var(--or);color:#fff}
+.steps span.done{background:var(--pe);color:var(--or)}
+main{display:grid;grid-template-columns:360px 1fr;gap:18px;padding:18px;max-width:1320px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.coach{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;align-self:start;position:sticky;top:12px}
+.coach .tag{display:inline-block;background:var(--or);color:#fff;border-radius:20px;padding:3px 12px;font-weight:700;font-size:13px;letter-spacing:.5px}
+.coach h2{margin:10px 0 6px;color:var(--nv);font-size:22px}
+.coach p{line-height:1.45;margin:8px 0}
+.task{background:var(--pe2);border-left:4px solid var(--or);padding:10px 12px;border-radius:6px;margin:10px 0}
+.q{margin:14px 0 6px;font-weight:700;color:var(--nv)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font:inherit}
+.opt:hover{border-color:var(--or)}
+.opt.right{background:#E8F5EE;border-color:var(--ok)}
+.opt.wrong{background:#FCEBEA;border-color:var(--bad)}
+.fb{font-size:14px;margin-top:6px;min-height:1em}
+textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+.btn{background:var(--or);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--or);border:2px solid var(--or)}
+.browser{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:560px}
+.bar{background:#F1ECE8;padding:8px 10px;display:flex;gap:8px;align-items:center}
+.bar .dots i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;background:#E0B8A4}
+.bar .url{flex:1;background:#fff;border-radius:16px;padding:6px 14px;font-size:14px;color:var(--gr);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{border:0;background:#fff;border-radius:16px;padding:6px 12px;cursor:pointer;font:inherit;font-size:14px}
+.page{padding:22px 28px}
+.page.flush{padding:0}
+.search{display:flex;gap:8px;margin-bottom:18px}
+.search input{flex:1;padding:12px 16px;border:2px solid var(--nv);border-radius:24px;font:inherit;font-size:17px}
+.search button{border:0;background:var(--or);color:#fff;border-radius:24px;padding:0 20px;font:inherit;font-weight:700;cursor:pointer}
+.logo{font-family:"Berlin Sans FB Demi","Segoe UI",sans-serif;font-size:28px;color:var(--nv);margin-bottom:12px}
+.logo b{color:var(--or)}
+.res{padding:12px 0;border-bottom:1px solid #F0E8E2}
+.res .dom{font-size:13px;color:var(--gr)}
+.res a{font-size:19px;color:#1a0dab;text-decoration:none;cursor:pointer}
+.res a:hover{text-decoration:underline}
+.res p{margin:4px 0;font-size:15px;color:#4d5156}
+.res.lock{opacity:.4;pointer-events:none}
+.hint{outline:3px dashed var(--or);outline-offset:3px;border-radius:4px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{outline-color:transparent}}
+.side{background:var(--pe2);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 auto 20px;max-width:680px}
+.side h3{margin:0 0 6px;color:var(--nv)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}
+th{background:var(--or);color:#fff;text-align:left;padding:8px}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:var(--pe2)}
+.small{font-size:13px;color:var(--gr)}
+.hidden{display:none}
+.sim{font-size:12px;color:#999;text-align:center;padding:8px}
+/* ---------- Medium look ---------- */
+.md{background:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#242424}
+.md-top{display:flex;align-items:center;gap:16px;padding:10px 24px;border-bottom:1px solid #F2F2F2}
+.md-logo{font-family:Georgia,"Times New Roman",serif;font-weight:900;font-size:27px;letter-spacing:-1px;color:#000}
+.md-search{background:#F9F9F9;border-radius:20px;padding:8px 16px;color:#6B6B6B;font-size:14px;width:220px}
+.md-sp{flex:1}.md-write{color:#6B6B6B;font-size:14px}
+.md-me{width:32px;height:32px;border-radius:50%;background:#C4A484;color:#fff;display:grid;place-items:center;font-size:14px}
+.md-art{max-width:680px;margin:0 auto;padding:36px 24px 10px}
+.md-member{font-size:14px;display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.md-art h1{font-size:40px;line-height:1.2;font-weight:700;letter-spacing:-.6px;margin:0 0 8px}
+.md-sub{font-size:22px;font-weight:400;color:#6B6B6B;margin:0 0 26px;line-height:1.3}
+.md-byline{display:flex;gap:12px;align-items:center;font-size:15px}
+.md-av{width:44px;height:44px;border-radius:50%;background:#1A9BA0;color:#fff;display:grid;place-items:center;font-weight:700}
+.md-name{cursor:pointer;font:inherit;font-weight:500;color:inherit;background:none;border:0;padding:0}.md-name:hover{text-decoration:underline}
+.md-name:focus-visible{outline:3px solid var(--te);outline-offset:3px;border-radius:4px}
+#aboutBox:not(:empty){margin-top:20px}#aboutBox .side{margin:0;scroll-margin-top:16px}
+.md-follow{text-decoration:underline}.md-meta{color:#6B6B6B;font-size:14px;margin-top:2px}
+.md-bar{display:flex;gap:22px;align-items:center;border-top:1px solid #F2F2F2;border-bottom:1px solid #F2F2F2;margin:28px 0 30px;padding:6px 8px;color:#6B6B6B;font-size:14px}
+.md-bar span{display:flex;align-items:center;gap:6px}
+.md-art p{font-family:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;font-size:20px;line-height:1.6;margin:0 0 26px}
+.md-art h3{font-size:24px;margin:34px 0 10px}
+.md-art mark{background:#E8F3E8}
+.md-link{color:#242424;text-decoration:underline;cursor:pointer}
+.md-tags span{display:inline-block;background:#F2F2F2;border-radius:100px;padding:8px 16px;font-size:14px;margin:0 8px 8px 0}
+/* ---------- IBM look ---------- */
+.ib{background:#fff;font-family:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;color:#161616}
+.ib-mast{background:#161616;color:#f4f4f4;display:flex;gap:24px;align-items:center;padding:0 16px;height:48px;font-size:14px}
+.ib-logo{font-weight:700;font-size:22px;letter-spacing:2px;border-top:3px double #fff;border-bottom:3px double #fff;line-height:1;padding:1px 0}
+.ib-sp{flex:1}
+.ib-sub{display:flex;gap:22px;padding:12px 16px;border-bottom:1px solid #e0e0e0;font-size:14px;font-weight:600}
+.ib-sub span{font-weight:400;color:#525252}
+.ib-wrap{display:grid;grid-template-columns:220px 1fr;gap:32px;padding:24px 16px}
+.ib-toc{font-size:14px;border-left:1px solid #e0e0e0;align-self:start}
+.ib-toc b{display:block;padding:0 0 10px 14px}
+.ib-toc a{display:block;padding:8px 14px;color:#525252;border-left:3px solid transparent;margin-left:-1px}
+.ib-toc a.on{border-left-color:#0f62fe;color:#161616;font-weight:600}
+.ib-crumb{font-size:14px;color:#0f62fe}
+.ib-main h1{font-weight:300;font-size:42px;line-height:1.2;margin:14px 0 20px}
+.ib-auth{display:flex;gap:12px;align-items:center;font-size:14px;margin-bottom:26px}.ib-auth span{color:#525252}
+.ib-av{width:40px;height:40px;border-radius:50%;background:#8a3ffc;color:#fff;display:grid;place-items:center;font-weight:600}
+.ib-main h2{font-weight:400;font-size:28px;margin:28px 0 12px}
+.ib-main p{font-size:16px;line-height:1.6;max-width:680px}
+.ib-cta{background:#0f62fe;color:#fff;padding:20px;margin:24px 0;display:grid;gap:6px;max-width:680px}
+.ib-cta button{justify-self:start;background:#fff;color:#0f62fe;border:0;padding:10px 18px;font:inherit;margin-top:6px}
+.real{font-size:13px;color:#6f6f6f}.real a{color:#0f62fe}
+/* ---------- OpenAI look ---------- */
+.oa{background:#fff;font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:#0d0d0d}
+.oa-top{display:flex;gap:20px;align-items:center;padding:12px 20px;border-bottom:1px solid #ececec;font-size:14px}
+.oa-logo{font-weight:600;font-size:16px}.oa-logo span{font-weight:400;color:#5d5d5d}.oa-sp{flex:1}
+.oa-srch{border:1px solid #e5e5e5;border-radius:8px;padding:6px 12px;color:#8f8f8f;font-size:13px}
+.oa-btn{border:1px solid #e5e5e5;border-radius:999px;padding:6px 14px;font-size:13px}.oa-btn.dark{background:#0d0d0d;color:#fff;border-color:#0d0d0d}
+.oa-wrap{display:grid;grid-template-columns:200px 1fr}
+.oa-nav{border-right:1px solid #ececec;padding:16px 10px;font-size:14px}
+.oa-nav a{display:block;padding:6px 10px;border-radius:6px;color:#3c3c3c}.oa-nav a.on{font-weight:600}.oa-nav a.on2{background:#f3f3f3;font-weight:600}
+.oa-h{font-size:11px;color:#8f8f8f;letter-spacing:.6px;margin:14px 10px 6px}
+.oa-main{padding:24px 32px}
+.oa-crumb{font-size:13px;color:#8f8f8f}
+.oa-title{display:flex;align-items:center;gap:14px;margin:10px 0;flex-wrap:wrap}
+.oa-ic{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#ffb38a,#b6a6ff);display:grid;place-items:center;color:#fff;font-size:22px}
+.oa-title h1{margin:0;font-size:28px;font-weight:600}.oa-title code{font-size:13px;color:#5d5d5d}
+.oa-dep{font-size:12px;font-weight:500;background:#f3f3f3;color:#5d5d5d;border-radius:6px;padding:2px 8px;vertical-align:middle}
+.oa-chips{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #ececec;border-radius:12px;margin:18px 0;font-size:14px}
+.oa-chips div{padding:12px 14px;border-right:1px solid #ececec}.oa-chips div:last-child{border:0}
+.oa-chips span{display:block;color:#8f8f8f;font-size:12px;margin-bottom:4px}.oa-chips b{display:block;letter-spacing:2px}.oa-chips small{display:block;color:#8f8f8f}
+.oa-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0 20px}
+.oa-stats div{border:1px solid #ececec;border-radius:12px;padding:14px;font-size:13px;color:#5d5d5d}
+.oa-stats b{display:block;font-size:20px;color:#0d0d0d;font-weight:600}
+.oa-stats .key{border:2px solid #EC693A;background:#FFF4EC}
+.oa-t{font-size:14px}.oa-t th{background:#f7f7f7;color:#0d0d0d;font-weight:600}.oa-t td,.oa-t th{border-bottom:1px solid #ececec;padding:8px}
+.oa-t tr:nth-child(even) td{background:#fff}
+@media(max-width:1000px){.ib-wrap,.oa-wrap{grid-template-columns:1fr}.ib-toc,.oa-nav{display:none}.oa-chips,.oa-stats{grid-template-columns:repeat(2,1fr)}.md-search{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>SIFT Search Simulator</h1>
+  <div class="sub">PBL Facilitation Series · Centre for Learning and Teaching <a class="home" href="./">← Both activities</a></div></div>
+  <div class="steps" id="steps"><span>S</span><span>I</span><span>F</span><span>T</span></div>
+</header>
+
+<main>
+  <section class="coach" id="coach"></section>
+  <section class="browser">
+    <div class="bar">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <button id="backBtn" title="Back to search results">◀ Results</button>
+      <div class="url" id="url">seek.example/search</div>
+    </div>
+    <div class="page" id="page"></div>
+  </section>
+</main>
+
+<script>
+const S = {step:-1, done:{}, notes:{}, seen:{}};
+const $ = id => document.getElementById(id);
+const QUERY = "context window size of GPT-5";
+function setUrl(u){ $('url').textContent = u; }
+
+const ic = {
+ clap:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.3"><path d="M11.4 2.6l.6 2.4M15 3l-.9 2.3M8 3.3l1.2 2.1"/><path d="M8.5 21.5l-4-4.2c-1-1-1-2.4 0-3.3.9-.9 2.3-.9 3.2 0l.6.6-2.5-4.6c-.5-.9-.2-2 .7-2.4.8-.4 1.8 0 2.2.8l2.8 5.3-.8-3.4c-.2-1 .4-1.9 1.4-2 .8-.2 1.6.3 1.8 1.1l1.9 7.4c.7 2.8-.3 5.7-2.6 7.3-1.6 1.1-3.6 1.3-4.9.4z"/></svg>',
+ cmt:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.3"><path d="M18 16.8a7.1 7.1 0 0 0 2.2-5.1C20.2 7.4 16.5 4 12 4s-8.2 3.4-8.2 7.7 3.7 7.7 8.2 7.7c.8 0 1.6-.1 2.3-.3l3.6 1.6-.3-3.9z"/></svg>',
+ save:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.3"><path d="M17.5 2.5h-11v19l5.5-4.5 5.5 4.5z"/><path d="M12 7v6M9 10h6"/></svg>',
+ play:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.3"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg>',
+ share:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.3"><path d="M15 6l-3-3-3 3M12 3v11M7 10H5v10h14V10h-2"/></svg>',
+ star:'<svg width="15" height="15" viewBox="0 0 64 64"><path fill="#FFC017" d="M39.6 27.2 32 3.5l-7.6 23.7H0l19.8 14.3L12 64.5l20-14.6 20 14.6-7.8-23 19.8-14.3z"/></svg>',
+ bell:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.3"><path d="M15 18.5a3 3 0 0 1-6 0M5 17h14l-1.5-2V10a5.5 5.5 0 0 0-11 0v5z"/></svg>',
+ mag:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'};
+
+const pages = {
+search(){
+  setUrl("seek.example/search");
+  return `<div class="logo">s<b>ee</b>k</div>
+  <div class="search"><input id="qbox" value="${S.step<0?'':QUERY}" placeholder="Type your question…" aria-label="Search" onkeydown="if(event.key==='Enter')doSearch()">
+  <button onclick="doSearch()">Search</button></div>
+  <div id="results">${S.step<0?'<p class="small">Tip: type <b>'+QUERY+'</b> and press Search.</p>':results()}</div>`;
+},
+medium(){
+  setUrl("medium.com/@techwithalex/gpt-5s-context-window-explained-in-5-minutes-8f3c2a");
+  const hA = S.step===1?' hint':'', hL = S.step===3?' hint':'';
+  return `<div class="md">
+  <div class="md-top"><span class="md-logo">Medium</span>
+   <span class="md-search">${ic.mag}&nbsp; Search</span><span class="md-sp"></span>
+   <span class="md-write">✎ Write</span>${ic.bell}<span class="md-me">Y</span></div>
+  <article class="md-art">
+   <div class="md-member">${ic.star} Member-only story</div>
+   <h1>GPT-5’s Context Window, Explained in 5 Minutes</h1>
+   <h2 class="md-sub">Everything you need to know about how much GPT-5 can “remember”</h2>
+   <div class="md-byline"><span class="md-av">A</span>
+     <div><div><button type="button" class="md-name${hA}" onclick="openAbout()" aria-controls="aboutBox">Alex T.</button> · <span class="md-follow">Follow</span></div>
+     <div class="md-meta">5 min read · Mar 3, 2026</div></div></div>
+   <div id="aboutBox" aria-live="polite"></div>
+   <div class="md-bar"><span>${ic.clap} 1.2K</span><span>${ic.cmt} 34</span><span class="md-sp"></span><span>${ic.save}</span><span>${ic.play}</span><span>${ic.share}</span></div>
+   <p>Everyone keeps asking me how much GPT-5 can “remember”. The short answer: <mark>GPT-5 has a context window of about <b>300K tokens</b></mark>, roughly 225,000 words in one go.</p>
+   <p>That makes it perfect for whole books, giant codebases and very long chats. In my own tests it never forgot anything I told it.</p>
+   <h3>So what should you remember?</h3>
+   <p>Want the official numbers? You can check <a class="md-link${hL}" onclick="go('openai')">OpenAI’s model page</a>, but trust me, 300K is what you need to know.</p>
+   <p>If this helped, give it a few claps and follow for more AI tips!</p>
+   <div class="md-tags"><span>AI</span><span>ChatGPT</span><span>Productivity</span><span>LLM</span></div>
+  </article>
+  <p class="sim">Simulated article for training purposes.</p></div>`;
+},
+ibm(){
+  setUrl("ibm.com/think/topics/context-window");
+  return `<div class="ib">
+  <div class="ib-mast"><span class="ib-logo">IBM</span><span>Products</span><span>Consulting</span><span>Think</span><span>Support</span><span class="ib-sp"></span>${ic.mag}</div>
+  <div class="ib-sub">Think <span>Newsletters</span><span>Topics</span><span>Podcasts</span><span>Events</span></div>
+  <div class="ib-wrap">
+   <aside class="ib-toc"><b>On this page</b>
+    <a class="on">What is a context window?</a><a>Context windows and tokenization</a><a>Why do models have a maximum context length?</a><a>Challenges of long context windows</a><a>Context window sizes of prominent LLMs</a></aside>
+   <div class="ib-main">
+    <div class="ib-crumb">Think &nbsp;/&nbsp; Topics &nbsp;/&nbsp; Context window</div>
+    <h1>What is a context window?</h1>
+    <div class="ib-auth"><span class="ib-av">DB</span><div><b>Dave Bergmann</b><br><span>Staff Writer, AI Models, IBM Think</span></div></div>
+    <h2>What is a context window?</h2>
+    <p>A large language model’s context window, sometimes called its context length, is how much text it can work with at one time, measured in <b>tokens</b>. You can think of it as the model’s working memory.</p>
+    <p>A larger window lets a model take in longer documents and hold longer conversations. The trade-off is more computing power and cost. If the input is too long, it has to be cut short or summarised.</p>
+    <div class="ib-cta"><b>The latest AI trends, brought to you by experts</b><span>Subscribe to the Think newsletter</span><button>Subscribe</button></div>
+    <h2>Context window sizes of prominent LLMs</h2>
+    <p>Context window sizes <b>vary between models</b> and keep changing as providers release new versions. For an exact figure, check the provider’s own documentation.</p>
+    <p class="real">Summary of the real article. Read the full page: <a href="https://www.ibm.com/think/topics/context-window" target="_blank" rel="noopener">ibm.com/think/topics/context-window</a></p>
+   </div></div></div>`;
+},
+openai(){
+  setUrl("developers.openai.com/api/docs/models/gpt-5");
+  const nav=['Overview','Quickstart','Models','Pricing','Libraries'].map((n,i)=>`<a class="${i===2?'on':''}">${n}</a>`).join('');
+  return `<div class="oa">
+  <div class="oa-top"><span class="oa-logo">⬡ OpenAI <span>Developers</span></span><span>API</span><span>Docs</span><span>Resources</span><span class="oa-sp"></span><span class="oa-srch">Search docs ⌘K</span><span class="oa-btn">Log in</span></div>
+  <div class="oa-wrap"><nav class="oa-nav"><div class="oa-h">GET STARTED</div>${nav}<div class="oa-h">MODELS</div><a>GPT-5.5</a><a class="on2">GPT-5</a><a>GPT-5 mini</a><a>GPT-5 nano</a></nav>
+  <div class="oa-main">
+   <div class="oa-crumb">Models</div>
+   <div class="oa-title"><span class="oa-ic">◆</span><div><h1>GPT-5 <span class="oa-dep">Deprecated</span></h1><code>gpt-5-2025-08-07</code></div>
+     <span class="oa-sp"></span><span class="oa-btn">Compare</span><span class="oa-btn dark">Try in Playground</span></div>
+   <p>Previous intelligent reasoning model for coding and agentic tasks with configurable reasoning effort.</p>
+   <div class="oa-chips"><div><span>Reasoning</span><b>●●●○</b>Higher</div><div><span>Speed</span><b>●●○○</b>Medium</div><div><span>Price</span>$1.25 • $10<small>Input • Output</small></div><div><span>Input</span>Text, Image</div><div><span>Output</span>Text</div></div>
+   <div class="oa-stats"><div class="key"><b>400,000</b>context window</div><div><b>128,000</b>max output tokens</div><div><b>Sep 30, 2024</b>knowledge cutoff</div><div><b>✓</b>Reasoning token support</div></div>
+   <h3>Pricing</h3><table class="oa-t"><tr><th>Text tokens · per 1M</th><th>Input</th><th>Cached input</th><th>Output</th></tr><tr><td>GPT-5</td><td>$1.25</td><td>$0.125</td><td>$10.00</td></tr></table>
+   <p class="real">Key figures from the real page (Nov 2026); official pages can change. <a href="https://developers.openai.com/api/docs/models/gpt-5" target="_blank" rel="noopener">developers.openai.com/api/docs/models/gpt-5</a></p>
+  </div></div></div>`;
+},
+forum(){
+  setUrl("ai-chat-forum.example/thread/88213");
+  return `<h2>Re: gpt-5 context??</h2><p class="small">Posted by user “tok3n_guy”</p>
+  <p>pretty sure it's 1 million now, my friend said so 🤷</p><p class="small">(This is a distractor. Go back to the results.)</p>`;
+}
+};
+
+function results(){
+  const lockOthers = S.step===0;
+  const r = [
+   ["medium","medium.com › @techwithalex","GPT-5’s Context Window, Explained in 5 Minutes","Everyone keeps asking how much GPT-5 can remember. The short answer: about 300K tokens…",false],
+   ["forum","ai-chat-forum.example","gpt-5 context?? : r/aichat","pretty sure it's 1 million now, my friend said so…",lockOthers],
+   ["ibm","ibm.com › think › topics","What is a context window? | IBM","The context window of an LLM is the amount of text, in tokens, that the model can consider at any one time…",lockOthers || S.step<2],
+   ["openai","developers.openai.com › api › docs","GPT-5 Model | OpenAI API","Model specs including context window, max output tokens and knowledge cutoff…",lockOthers || S.step<3]
+  ];
+  return r.map(([k,d,t,s,lock])=>`<div class="res${lock?' lock':''}"><div class="dom">${d}</div>
+    <a onclick="go('${k}')" class="${(S.step===0&&k==='medium')||(S.step===2&&k==='ibm')?'hint':''}">${t}</a><p>${s}</p></div>`).join('');
+}
+
+const coach = {
+intro(){return `<span class="tag">MISSION</span><h2>How much can GPT-5 “remember”?</h2>
+ <p>A colleague says GPT-5 can read about <b>300K tokens</b> at once. You want to check before putting it in your teaching notes.</p>
+ <div class="task">Type <b>${QUERY}</b> in the search box and press <b>Search</b>.</div>`},
+s(){return `<span class="tag">S · STOP</span><h2>Pause before you trust it</h2>
+ <div class="task">Open the top result (the Medium article) and read it.</div>
+ <div class="${S.seen.medium?'':'hidden'}">
+ <p class="q">Before reading on, ask yourself:</p>
+ <p>• What do I already know about context windows?<br>• Do I know this website or this writer?<br>• How do I feel about the claim? Excited? Convinced?</p>
+ <textarea id="noteS" placeholder="Jot one thought… (optional)">${S.notes.s||''}</textarea>
+ ${quiz('s',"Does the article show where its 300K figure comes from?",[
+   ["Yes, it shows test results and data",0,"Look again: it only mentions the writer's “own tests”, with no data."],
+   ["No, it just states the number and says “trust me”",1,"Right. A confident tone is not evidence. Time to investigate."]])}
+ <button class="btn" id="next" disabled onclick="advance()">Next: Investigate ▶</button></div>`},
+i(){return `<span class="tag">I · INVESTIGATE</span><h2>Who is behind this?</h2>
+ <div class="task">Click the <b>author’s name</b> in the article to read about the writer and the website.</div>
+ <div class="${S.seen.about?'':'hidden'}">
+ ${quiz('i',"What kind of source is this?",[
+   ["Official documentation from the company that makes GPT-5",0,"No. Medium is not OpenAI."],
+   ["A peer-reviewed research paper",0,"No. There is no editorial or peer review here."],
+   ["A personal post on an open blogging platform where anyone can publish",1,"Correct. It might be right, but it isn't an authority on this question."]])}
+ <button class="btn" id="next" disabled onclick="advance()">Next: Find better coverage ▶</button></div>`},
+f(){return `<span class="tag">F · FIND</span><h2>Find better coverage</h2>
+ <div class="task">Go back to the <b>Results</b> and open the <b>IBM</b> article. Compare what it says with the blog post.</div>
+ <div class="${S.seen.ibm?'':'hidden'}">
+ ${quiz('f',"What does the IBM article add?",[
+   ["It confirms the 300K number for GPT-5",0,"Check again. IBM explains the concept; it is not the maker of GPT-5."],
+   ["A trusted explanation of what a context window is, and that sizes differ by model and version",1,"Yes. A reputable explainer helps you understand, but for an exact product number you need the maker."],
+   ["Nothing useful",0,"It helps with understanding. Now, who is the original source of the number?"]])}
+ <button class="btn" id="next" disabled onclick="advance()">Next: Trace to the original ▶</button></div>`},
+t(){return `<span class="tag">T · TRACE</span><h2>Trace to the original source</h2>
+ <div class="task">The blog mentioned <b>OpenAI’s model page</b>. Go back to the article and click that link (or open the OpenAI result).</div>
+ <div class="${S.seen.openai?'':'hidden'}">
+ ${quiz('t',"According to the original source, what is GPT-5’s context window?",[
+   ["About 300,000 tokens",0,"That's the blog's figure. Look at the official spec card."],
+   ["400,000 tokens",1,"Correct. The blog's figure didn't match the original source."],
+   ["1,000,000 tokens",0,"That came from the forum rumour."]])}
+ <button class="btn" id="next" disabled onclick="advance()">See debrief ▶</button></div>`},
+debrief(){return `<span class="tag">DEBRIEF</span><h2>What did SIFT reveal?</h2>
+ <table><tr><th>Source</th><th>Type</th><th>Says</th></tr>
+ <tr><td>Medium post</td><td>Open blog, single writer</td><td>~300K</td></tr>
+ <tr><td>Forum</td><td>Anonymous rumour</td><td>1M</td></tr>
+ <tr><td>IBM Think</td><td>Reputable explainer</td><td>Concept; sizes vary by model</td></tr>
+ <tr><td>OpenAI docs</td><td>Original source</td><td><b>400,000</b></td></tr></table>
+ <p class="q">Discuss with your group</p>
+ <p>• Why might the blog's number be different (outdated, rounded, copied from somewhere else)?<br>
+ • “GPT” isn't one model. OpenAI marks GPT-5 as deprecated, and newer models have different sizes. How would you rephrase the original question?<br>
+ • How could you use this activity with your own students in a PBL project?</p>
+ <button class="btn ghost" onclick="restart()">↺ Try again</button>`}
+};
+
+function quiz(key,q,opts){
+  return `<p class="q">${q}</p>`+opts.map((o,i)=>`<button class="opt" onclick="answer('${key}',this)" data-ok="${o[1]}" data-fb="${o[2].replace(/"/g,'&quot;')}">${o[0]}</button>`).join('')+`<div class="fb" id="fb_${key}"></div>`;
+}
+function answer(key,el){
+  const ok = el.dataset.ok==="1";
+  el.classList.add(ok?'right':'wrong');
+  $('fb_'+key).textContent = el.dataset.fb;
+  $('fb_'+key).style.color = ok?'var(--ok)':'var(--bad)';
+  if(ok){ S.done[key]=true; const n=$('next'); if(n) n.disabled=false; }
+  const t=$('noteS'); if(t) S.notes.s=t.value;
+}
+
+const order=['s','i','f','t','debrief'];
+function renderCoach(){
+  $('coach').innerHTML = S.step<0 ? coach.intro() : coach[order[S.step]]();
+  [...$('steps').children].forEach((el,i)=>{el.className = i===S.step?'on':(i<S.step?'done':'');});
+}
+function go(p){
+  if(p==='openai' && S.step<3){ alert("Hold on. Follow the SIFT order: finish the current step first."); return; }
+  if(p==='ibm' && S.step<2){ alert("Hold on. Finish Stop and Investigate first."); return; }
+  $('page').className = 'page' + (['medium','ibm','openai'].includes(p)?' flush':'');
+  $('page').innerHTML = pages[p]();
+  S.seen[p]=true; renderCoach(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function doSearch(){
+  const v = ($('qbox').value||'').toLowerCase();
+  if(!v.includes('context')){ $('results').innerHTML='<p class="small">Try including <b>context window</b> and <b>GPT-5</b> in your search.</p>'; return; }
+  S.step=0; go('search');
+}
+function openAbout(){
+  if(S.step<1){ alert("Finish the Stop step first."); return; }
+  S.seen.about=true;
+  $('aboutBox').innerHTML = `<div class="side"><h3>Reading laterally: who is this?</h3>
+   <p><b>About the website:</b> Medium is an open online publishing platform. Anyone can create an account and publish posts, and posts are not fact-checked by default.</p>
+   <p><b>About the writer:</b> “Alex T.” has a short profile: “Tech enthusiast · AI tips”. No stated job, organisation or expertise, and no links to sources.</p>
+   <p class="small">In real life, open a new tab and search for the site or author instead of trusting what the page says about itself.</p></div>`;
+  renderCoach();
+  $('aboutBox').firstElementChild.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function advance(){ S.step++; renderCoach();
+  if(order[S.step]==='i') go('medium');
+  if(order[S.step]==='f'||order[S.step]==='t') go('search');
+}
+function restart(){ S.step=-1; S.done={}; S.notes={}; S.seen={}; $('page').className='page'; $('page').innerHTML=pages.search(); renderCoach(); }
+$('backBtn').onclick=()=>{ if(S.step>=0) go('search'); };
+restart();
+</script>
+</body>
+</html>

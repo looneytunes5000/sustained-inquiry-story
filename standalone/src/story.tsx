@@ -1,4 +1,4 @@
-/* Standalone entry for the published story.
+/* Standalone entry for the published story (served at <base>story/).
  *
  * Renders the exact same Story screen as the training app. Only the two
  * app-only concerns are swapped out: nobody signs in, and progress lives in
@@ -12,7 +12,7 @@ import Story, { type StoryShell } from "../../app/src/sections/Story";
 
 const KEY = "pbl:story_progress";
 
-/** Standalone shell: no gate, browser-local progress. */
+/** Standalone shell: no gate, browser-local progress, the landing as exit. */
 function StandaloneStory() {
   const [responses, setResponses] = useState<Record<string, Record<string, string>>>(() => {
     try {
@@ -41,18 +41,9 @@ function StandaloneStory() {
       admitted: true,
       responses,
       saveFurthest,
-      // Nothing to go back to on a standalone page; the header shows the
-      // story title instead of an exit control.
-      exit: () => {
-        setResponses({});
-        try {
-          localStorage.removeItem(KEY);
-        } catch {
-          /* ignore */
-        }
-        window.location.reload();
-      },
-      exitLabel: "Start over",
+      // Progress is kept, so coming back offers "resume" or "restart".
+      exit: () => window.location.assign(import.meta.env.BASE_URL),
+      exitLabel: "Home",
     }),
     [responses, saveFurthest],
   );
