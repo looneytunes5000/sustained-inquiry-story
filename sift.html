@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SIFT Search Simulator — PBL Facilitation Series</title>
-<meta name="description" content="Practise the SIFT fact-checking moves on a simulated search about GPT-5's context window.">
+<meta name="description" content="Practise the SIFT fact-checking moves on simulated searches about GPT-5's context window and a Silver Beach water-safety question.">
 <style>
 :root{--or:#EC693A;--pe:#FDEBDD;--pe2:#FFF4EC;--te:#1A9BA0;--nv:#002060;--ink:#2B2B2B;--gr:#6B7280;--ok:#2E8B57;--bad:#C0392B;--line:#E9DCD2}
 *{box-sizing:border-box}
@@ -45,8 +45,13 @@ textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:8
 .search{display:flex;gap:8px;margin-bottom:18px}
 .search input{flex:1;padding:12px 16px;border:2px solid var(--nv);border-radius:24px;font:inherit;font-size:17px}
 .search button{border:0;background:var(--or);color:#fff;border-radius:24px;padding:0 20px;font:inherit;font-weight:700;cursor:pointer}
-.logo{font-family:"Berlin Sans FB Demi","Segoe UI",sans-serif;font-size:28px;color:var(--nv);margin-bottom:12px}
-.logo b{color:var(--or)}
+.logo{font-family:"Century Gothic","Futura","Segoe UI",sans-serif;font-weight:600;font-size:32px;line-height:1.1;letter-spacing:-1.2px;margin-bottom:12px}
+.logo span:nth-child(1){color:#4285F4}
+.logo span:nth-child(2){color:#EA4335}
+.logo span:nth-child(3){color:#FBBC05}
+.logo span:nth-child(4){color:#4285F4}
+.logo span:nth-child(5){color:#34A853}
+.logo span:nth-child(6){color:#EA4335}
 .res{padding:12px 0;border-bottom:1px solid #F0E8E2}
 .res .dom{font-size:13px;color:var(--gr)}
 .res a{font-size:19px;color:#1a0dab;text-decoration:none;cursor:pointer}
@@ -64,6 +69,127 @@ tr:nth-child(even) td{background:var(--pe2)}
 .small{font-size:13px;color:var(--gr)}
 .hidden{display:none}
 .sim{font-size:12px;color:#999;text-align:center;padding:8px}
+/* ---------- Practice briefing (click-through overlay) ---------- */
+.brief{position:fixed;inset:0;z-index:100;background:rgba(43,43,43,.22)}
+.brief[hidden]{display:none}
+.anno{position:fixed;width:320px;background:#fff;border:1px solid #EDE7E1;border-radius:12px;padding:14px 16px 15px;box-shadow:0 14px 34px rgba(0,0,0,.2);animation:annoIn .24s ease-out both}
+@keyframes annoIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.anno:focus{outline:none}
+.anno::before{content:"";position:absolute;top:-9px;border:9px solid transparent;border-top:0;border-bottom-color:#fff}
+.anno-coach::before{left:26px}
+.anno-browser::before{right:26px}
+.anno-tracker::before{right:26px}
+.anno-label{margin:0 0 3px;font-size:13px;font-weight:700;color:var(--nv)}
+.anno-copy{margin:0;font-size:13.5px;line-height:1.45;color:#4E555E}
+.brief-bar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(900px,calc(100% - 40px));display:flex;align-items:center;gap:22px;background:#fff;border-radius:14px;padding:18px 22px;box-shadow:0 18px 44px rgba(0,0,0,.24);animation:briefIn .28s ease-out both}
+@keyframes briefIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){.brief-bar{animation:none}.anno{animation:none}}
+.brief-intro{flex:1;min-width:0}
+.brief-intro h2{margin:0 0 4px;font-size:21px;line-height:1.2;color:var(--nv)}
+.brief-lead{margin:0;font-size:14px;line-height:1.5;color:#4E555E}
+.brief-lead b{color:#3A4048}
+.brief-cta{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none}
+.brief-note{margin:0;max-width:220px;font-size:12.5px;line-height:1.4;text-align:right;color:#616872}
+.brief-actions{display:flex;align-items:center;gap:14px}
+.brief-step{margin:0;font-size:12.5px;font-weight:600;color:#616872;white-space:nowrap}
+.brief .btn{margin-top:0;flex:none}
+.brief .btn:focus-visible{outline:3px solid var(--nv);outline-offset:3px}
+body.brief-open{overflow:hidden}
+/* Narrow screens: stack the same guidance into one scrollable sheet */
+.brief-stacked{display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto;padding:20px;background:rgba(43,43,43,.74)}
+.brief-stacked .brief-bar{display:contents;animation:none}
+.brief-stacked .brief-intro,.brief-stacked .brief-cta,.brief-stacked .anno{position:static;width:100%;max-width:560px;background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.brief-stacked .anno::before{display:none}
+.brief-stacked .brief-intro{order:1;flex:none}
+.brief-stacked .anno-coach{order:2}
+.brief-stacked .anno-browser{order:3}
+.brief-stacked .anno-tracker{order:4}
+.brief-stacked .brief-cta{order:5;flex-direction:column;align-items:stretch;gap:10px}
+.brief-stacked .brief-note{max-width:none;text-align:left}
+.brief-stacked .brief-actions{justify-content:space-between}
+/* ---------- Mission chooser (lives in the Guide panel) ---------- */
+.mission{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px 15px 14px;margin-top:10px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.mission:hover{border-color:var(--or);box-shadow:0 8px 20px rgba(0,0,0,.07)}
+.mission:focus-visible{outline:3px solid var(--nv);outline-offset:3px}
+.mission-tag{display:inline-block;background:var(--pe);color:#A8431C;border-radius:20px;padding:2px 10px;font-size:11.5px;font-weight:700;letter-spacing:.4px;margin-bottom:7px}
+.mission b{display:block;font-size:16px;line-height:1.35;color:var(--nv);margin:0 0 4px}
+.mission-desc{display:block;font-size:13.5px;line-height:1.45;color:#5B6169}
+/* ---------- Neutral start page ---------- */
+.start{max-width:560px;margin:54px auto 0;text-align:center}
+.start .logo{display:flex;justify-content:center;font-size:44px;margin-bottom:22px}
+.start .search{opacity:.6}
+.start .search input,.start .search button{cursor:not-allowed}
+/* ---------- Floating hint under the START HERE tag ---------- */
+.coach .hint-bub{position:relative;display:block;width:fit-content;margin:14px 0 10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-size:13.5px;font-weight:600;color:var(--nv);box-shadow:0 8px 18px rgba(0,0,0,.09)}
+.hint-bub::before{content:"";position:absolute;top:-7px;left:16px;border:7px solid transparent;border-top:0;border-bottom-color:#fff}
+/* ---------- Optional detail: blurred until revealed ---------- */
+.blurred{filter:blur(4px);opacity:.42;cursor:pointer;border-radius:6px;transition:filter .18s ease,opacity .18s ease}
+.blurred:hover,.blurred:focus,.blurred.open{filter:none;opacity:1;cursor:auto}
+@media(prefers-reduced-motion:reduce){.blurred{transition:none}}
+.blur-hint{margin:0;padding:7px 14px;background:var(--pe2);border-bottom:1px solid var(--line);font-size:12px;color:#7A5B45}
+.blur-hint[hidden]{display:none}
+/* ---------- AI Overview ---------- */
+.aiov{position:relative;margin:0 0 20px;padding:18px 20px 16px;border:1px solid #E1DDF4;border-radius:16px;background:linear-gradient(180deg,#F6F4FF 0%,#FBFAFF 60%,#fff 100%)}
+.aiov-head{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.aiov-star{font-size:16px;line-height:1;color:#6C5CE7}
+.aiov-title{font-size:15px;font-weight:600;color:#1F2A33}
+.aiov-body{margin:0;font-size:15.5px;line-height:1.62;color:#3A4048}
+.aiov-mark{background:#E6E1FB;border-radius:4px;padding:1px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.aiov-chip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;color:#3A4048;background:#fff;border:1px solid #D9D5EC;border-radius:999px;padding:2px 9px 2px 5px;cursor:pointer;margin-left:3px;vertical-align:1px}
+.aiov-chip:hover{border-color:#6C5CE7}
+.aiov-chip:focus-visible{outline:3px solid var(--nv);outline-offset:2px}
+.aiov-chip i{width:15px;height:15px;border-radius:50%;background:#EDE9FB;color:#5B4BD6;display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:700;flex:none}
+.aiov-more{position:absolute;left:20px;top:calc(100% - 6px);width:min(400px,calc(100% - 40px));z-index:20;background:#fff;border:1px solid #E1DDF4;border-radius:14px;padding:12px 15px 6px;box-shadow:0 16px 32px rgba(24,26,32,.16),0 2px 6px rgba(24,26,32,.08);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .15s ease,transform .15s ease,visibility .15s}
+.aiov:hover .aiov-more,.aiov:focus-within .aiov-more,.aiov.open .aiov-more{opacity:1;visibility:visible;transform:none}
+.aiov-more>p{margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#6B7280}
+.aiov-page{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #F1EFF9;padding:9px 0;cursor:pointer;font:inherit}
+.aiov-page:hover .aiov-page-t{text-decoration:underline}
+.aiov-page:focus-visible{outline:3px solid var(--nv);outline-offset:2px;border-radius:4px}
+.aiov-page-d{display:block;font-size:12px;color:#5A6470;margin-bottom:2px}
+.aiov-page-t{display:block;font-size:14.5px;line-height:1.35;color:#1a0dab}
+@media(prefers-reduced-motion:reduce){.aiov-more{transition:none}}
+/* ---------- Local blog look ---------- */
+.bl{background:#fff;font-family:Georgia,"Times New Roman",serif;color:#222}
+.bl-in{max-width:680px;margin:0 auto;padding:36px 26px 30px}
+.bl-kicker{margin:0 0 8px;font-family:Calibri,"Segoe UI",sans-serif;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#8A7F74}
+.bl h1{margin:0 0 12px;font-size:36px;line-height:1.2}
+.bl-by{display:flex;align-items:center;gap:10px;font-family:Calibri,"Segoe UI",sans-serif;font-size:14px;color:#6B645C;border-bottom:1px solid #EEE;padding-bottom:16px;margin-bottom:22px;position:relative}
+.bl-av{width:38px;height:38px;border-radius:50%;background:#C4A484;color:#fff;display:grid;place-items:center;font:700 15px Calibri,"Segoe UI",sans-serif}
+.bl p{margin:0 0 18px;font-size:18px;line-height:1.65}
+.bl-date{font:13px Calibri,"Segoe UI",sans-serif;color:#8A7F74;margin-left:auto}
+.bl-quote{margin:0 0 20px;padding:14px 18px;background:#FBF7F3;border-radius:8px;font-size:17px;line-height:1.55;color:#3D3833}
+.bl-quote b{font-family:Calibri,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:#A8431C;display:block;margin-bottom:6px}
+.bl-src{font:14px/1.5 Calibri,"Segoe UI",sans-serif;color:#6B645C;border-top:1px solid #EEE;padding-top:16px;margin-top:8px}
+/* ---------- County / health department look ---------- */
+.gov{background:#F4F6F8;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:#1F2A33;min-height:100%}
+.gov-top{background:#123A5C;color:#fff;padding:14px 26px;display:flex;align-items:center;gap:12px}
+.gov-seal{width:34px;height:34px;border-radius:50%;border:2px solid #9EC1DA;display:grid;place-items:center;font-size:13px;font-weight:700;letter-spacing:.5px;flex:none}
+.gov-top b{font-size:16px;font-weight:600;line-height:1.2}
+.gov-top small{display:block;font-size:12px;color:#B7CEE0;font-weight:400}
+.gov-nav{background:#0E2C46;display:flex;gap:2px;padding:0 20px;overflow-x:auto}
+.gov-nav span{color:#C7D9E7;font-size:13px;padding:10px 12px;white-space:nowrap}
+.gov-nav span:first-child{background:#1F5C86;color:#fff}
+.gov-wrap{max-width:760px;margin:0 auto;padding:26px 26px 34px}
+.gov-crumb{font-size:12px;color:#5A6B7A;margin:0 0 14px}
+.gov-card{background:#fff;border:1px solid #DCE3E9;border-radius:6px;padding:24px 26px 26px}
+.gov-card h1{margin:0 0 6px;font-size:26px;line-height:1.25;color:#123A5C;font-weight:600}
+.gov-meta{font-size:13px;color:#5A6B7A;margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid #E6EBF0}
+.gov-card h2{margin:24px 0 8px;font-size:17px;color:#123A5C;font-weight:600}
+.gov-card p{margin:0 0 14px;font-size:15px;line-height:1.6}
+.gov-note{background:#EEF4F9;border-radius:6px;padding:14px 16px;font-size:14px;line-height:1.55;color:#28455C;margin:0 0 16px}
+.gov-table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 16px}
+.gov-table th,.gov-table td{text-align:left;padding:9px 10px;border-bottom:1px solid #E6EBF0}
+.gov-table th{background:#EEF4F9;color:#123A5C;font-weight:600;font-size:13px}
+.gov-table td.num{font-variant-numeric:tabular-nums;font-weight:600}
+.gov-big{font-size:15px}
+.gov-foot{font-size:12px;color:#6C7C8A;margin-top:18px;padding-top:14px;border-top:1px solid #E6EBF0}
+.hp .gov-top{background:#14532D}
+.hp .gov-nav{background:#0B3D20}
+.hp .gov-nav span:first-child{background:#1E7A46}
+.hp .gov-card h1,.hp .gov-card h2{color:#14532D}
+.hp .gov-table th{background:#EDF7F0;color:#14532D}
+.hp .gov-note{background:#EDF7F0;color:#1C4532}
+.hp .gov-seal{border-color:#9AD1B0}
 /* ---------- Medium look ---------- */
 .md{background:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#242424}
 .md-top{display:flex;align-items:center;gap:16px;padding:10px 24px;border-bottom:1px solid #F2F2F2}
@@ -75,11 +201,26 @@ tr:nth-child(even) td{background:var(--pe2)}
 .md-member{font-size:14px;display:flex;align-items:center;gap:6px;margin-bottom:10px}
 .md-art h1{font-size:40px;line-height:1.2;font-weight:700;letter-spacing:-.6px;margin:0 0 8px}
 .md-sub{font-size:22px;font-weight:400;color:#6B6B6B;margin:0 0 26px;line-height:1.3}
-.md-byline{display:flex;gap:12px;align-items:center;font-size:15px}
+.md-byline{display:flex;gap:12px;align-items:center;font-size:15px;position:relative}
 .md-av{width:44px;height:44px;border-radius:50%;background:#1A9BA0;color:#fff;display:grid;place-items:center;font-weight:700}
 .md-name{cursor:pointer;font:inherit;font-weight:500;color:inherit;background:none;border:0;padding:0}.md-name:hover{text-decoration:underline}
 .md-name:focus-visible{outline:3px solid var(--te);outline-offset:3px;border-radius:4px}
-#aboutBox:not(:empty){margin-top:20px}#aboutBox .side{margin:0;scroll-margin-top:16px}
+/* ---------- Twitter-style author hover card ---------- */
+.bio-card{position:absolute;left:0;bottom:calc(100% + 16px);width:min(340px,calc(100vw - 48px));background:#fff;border:1px solid #E5E5E5;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:18px 20px 20px;z-index:60;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;text-align:left;opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .16s ease,transform .16s ease,visibility .16s}
+.bio-card.open{opacity:1;visibility:visible;transform:none}
+.bio-card::after{content:"";position:absolute;top:100%;left:24px;border:9px solid transparent;border-top-color:#fff;filter:drop-shadow(0 2px 1px rgba(0,0,0,.06))}
+.bio-card::before{content:"";position:absolute;left:0;right:0;top:100%;height:18px}
+.bio-card.below{top:calc(100% + 16px);bottom:auto;transform:translateY(-6px)}
+.bio-card.below.open{transform:none}
+.bio-card.below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#fff}
+.bio-card.below::before{top:auto;bottom:100%}
+.bio-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+.bio-av{width:64px;height:64px;border-radius:50%;background:#1A9BA0;color:#fff;display:grid;place-items:center;font-size:24px;font-weight:700;border:2px solid #fff;box-shadow:0 0 0 1px #E5E5E5}
+.bio-follow{border:1px solid #242424;border-radius:999px;padding:8px 20px;font-size:15px;font-weight:600;line-height:1;color:#242424;background:#fff;margin-top:4px}
+.bio-name{font-size:20px;font-weight:700;line-height:1.25;color:#242424}
+.bio-sub{font-size:14px;color:#6B6B6B;margin-top:2px}
+.md-art .bio-text,.bl .bio-text{font-family:inherit;font-size:15px;line-height:1.5;color:#242424;margin:10px 0 6px}
+.bio-link{font-size:14px;color:#1A0DAB;text-decoration:underline;word-break:break-all}
 .md-follow{text-decoration:underline}.md-meta{color:#6B6B6B;font-size:14px;margin-top:2px}
 .md-bar{display:flex;gap:22px;align-items:center;border-top:1px solid #F2F2F2;border-bottom:1px solid #F2F2F2;margin:28px 0 30px;padding:6px 8px;color:#6B6B6B;font-size:14px}
 .md-bar span{display:flex;align-items:center;gap:6px}
@@ -138,20 +279,50 @@ tr:nth-child(even) td{background:var(--pe2)}
 </style>
 </head>
 <body>
-<header>
+<header id="siteHeader">
   <div><h1>SIFT Search Simulator</h1>
-  <div class="sub">PBL Facilitation Series · Centre for Learning and Teaching <a class="home" href="./">← Both activities</a></div></div>
+  <div class="sub">A practice space for applying the SIFT method · PBL Facilitation Series <a class="home" href="./">← All activities</a></div></div>
   <div class="steps" id="steps"><span>S</span><span>I</span><span>F</span><span>T</span></div>
 </header>
 
-<main>
+<div class="brief" id="brief" role="dialog" aria-modal="true" aria-labelledby="briefTitle" aria-describedby="briefLead">
+  <div class="anno anno-coach" id="annoCoach">
+    <p class="anno-label">Guide</p>
+    <p class="anno-copy">Your mission for the current SIFT move. Read it here, then act in the simulated web.</p>
+  </div>
+  <div class="anno anno-browser" id="annoBrowser" hidden>
+    <p class="anno-label">Simulated web</p>
+    <p class="anno-copy">Click results, authors and links as you would in a real browser tab.</p>
+  </div>
+  <div class="anno anno-tracker" id="annoTracker" hidden>
+    <p class="anno-label">S·I·F·T tracker</p>
+    <p class="anno-copy">Fills in as you finish each move. The simulator keeps you at the current step.</p>
+  </div>
+  <div class="brief-bar">
+    <div class="brief-intro">
+      <h2 id="briefTitle">This is a practice space, not a live search</h2>
+      <p class="brief-lead" id="briefLead">You’ll apply the <b>SIFT method</b> to a simulated search. Every page behind the results is a mock-up for this exercise. Three quick guides show you where each part lives.</p>
+    </div>
+    <div class="brief-cta">
+      <p class="brief-note">No real websites are loaded. You can restart at any time.</p>
+      <div class="brief-actions">
+        <p class="brief-step" id="briefStep">Guide 1 of 3</p>
+        <button class="btn" id="briefNext">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main id="appMain">
   <section class="coach" id="coach"></section>
   <section class="browser">
     <div class="bar">
       <span class="dots"><i></i><i></i><i></i></span>
       <button id="backBtn" title="Back to search results">◀ Results</button>
-      <div class="url" id="url">seek.example/search</div>
+      <button id="missionsBtn" title="Choose a different mission">Missions</button>
+      <div class="url" id="url">goggle.example/search</div>
     </div>
+    <p class="blur-hint" id="blurHint" hidden>Dimmed text is optional — hover or tap it to read.</p>
     <div class="page" id="page"></div>
   </section>
 </main>
@@ -160,7 +331,27 @@ tr:nth-child(even) td{background:var(--pe2)}
 const S = {step:-1, done:{}, notes:{}, seen:{}};
 const $ = id => document.getElementById(id);
 const QUERY = "context window size of GPT-5";
+const BEACH = "Silver Beach water quality safe to swim";
+let mission = null;
 function setUrl(u){ $('url').textContent = u; }
+document.addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('#page .blurred');
+  if(b && !b.classList.contains('open')) b.classList.add('open');
+});
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Enter' && e.key!==' ') return;
+  const b = e.target.closest && e.target.closest('#page .blurred');
+  if(b){ e.preventDefault(); b.classList.add('open'); }
+});
+function bioCard(o){
+  return `<div class="bio-card" id="bioCard" role="dialog" aria-label="Profile preview: ${o.name}" aria-hidden="true">
+   <div class="bio-head"><span class="bio-av"${o.bg?` style="background:${o.bg}"`:''}>${o.initial}</span><span class="bio-follow" aria-hidden="true">Follow</span></div>
+   <div class="bio-name">${o.name}</div>
+   <div class="bio-sub">${o.sub}</div>
+   <p class="bio-text">${o.bio}</p>
+   <div class="bio-link">${o.link}</div>
+  </div>`;
+}
 
 const ic = {
  clap:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.3"><path d="M11.4 2.6l.6 2.4M15 3l-.9 2.3M8 3.3l1.2 2.1"/><path d="M8.5 21.5l-4-4.2c-1-1-1-2.4 0-3.3.9-.9 2.3-.9 3.2 0l.6.6-2.5-4.6c-.5-.9-.2-2 .7-2.4.8-.4 1.8 0 2.2.8l2.8 5.3-.8-3.4c-.2-1 .4-1.9 1.4-2 .8-.2 1.6.3 1.8 1.1l1.9 7.4c.7 2.8-.3 5.7-2.6 7.3-1.6 1.1-3.6 1.3-4.9.4z"/></svg>',
@@ -174,8 +365,8 @@ const ic = {
 
 const pages = {
 search(){
-  setUrl("seek.example/search");
-  return `<div class="logo">s<b>ee</b>k</div>
+  setUrl("goggle.example/search");
+  return `<div class="logo"><span>G</span><span>o</span><span>g</span><span>g</span><span>l</span><span>e</span></div>
   <div class="search"><input id="qbox" value="${S.step<0?'':QUERY}" placeholder="Type your question…" aria-label="Search" onkeydown="if(event.key==='Enter')doSearch()">
   <button onclick="doSearch()">Search</button></div>
   <div id="results">${S.step<0?'<p class="small">Tip: type <b>'+QUERY+'</b> and press Search.</p>':results()}</div>`;
@@ -184,43 +375,45 @@ medium(){
   setUrl("medium.com/@techwithalex/gpt-5s-context-window-explained-in-5-minutes-8f3c2a");
   const hA = S.step===1?' hint':'', hL = S.step===3?' hint':'';
   return `<div class="md">
-  <div class="md-top"><span class="md-logo">Medium</span>
+  <div class="md-top blurred" tabindex="0"><span class="md-logo">Medium</span>
    <span class="md-search">${ic.mag}&nbsp; Search</span><span class="md-sp"></span>
    <span class="md-write">✎ Write</span>${ic.bell}<span class="md-me">Y</span></div>
   <article class="md-art">
-   <div class="md-member">${ic.star} Member-only story</div>
+   <div class="md-member blurred" tabindex="0">${ic.star} Member-only story</div>
    <h1>GPT-5’s Context Window, Explained in 5 Minutes</h1>
    <h2 class="md-sub">Everything you need to know about how much GPT-5 can “remember”</h2>
-   <div class="md-byline"><span class="md-av">A</span>
-     <div><div><button type="button" class="md-name${hA}" onclick="openAbout()" aria-controls="aboutBox">Alex T.</button> · <span class="md-follow">Follow</span></div>
-     <div class="md-meta">5 min read · Mar 3, 2026</div></div></div>
-   <div id="aboutBox" aria-live="polite"></div>
-   <div class="md-bar"><span>${ic.clap} 1.2K</span><span>${ic.cmt} 34</span><span class="md-sp"></span><span>${ic.save}</span><span>${ic.play}</span><span>${ic.share}</span></div>
+   <div class="md-byline" onmouseenter="showAbout(this)" onmouseleave="hideAbout(this)">
+     <span class="md-av">A</span>
+     <div><div><button type="button" class="md-name${hA}" onclick="openAbout(this)" onfocus="showAbout(this)" onblur="hideAbout(this)" onkeydown="escAbout(this,event)" aria-controls="bioCard" aria-expanded="false">Alex T.</button> · <span class="md-follow">Follow</span></div>
+     <div class="md-meta">5 min read · Mar 3, 2026</div></div>
+     ${bioCard({initial:'A',name:'Alex T.',sub:'@techwithalex · 12 followers',bio:'Tech enthusiast · AI tips. I write about AI, productivity and the tools I use every day.',link:'medium.com/@techwithalex'})}
+   </div>
+   <div class="md-bar blurred" tabindex="0"><span>${ic.clap} 1.2K</span><span>${ic.cmt} 34</span><span class="md-sp"></span><span>${ic.save}</span><span>${ic.play}</span><span>${ic.share}</span></div>
    <p>Everyone keeps asking me how much GPT-5 can “remember”. The short answer: <mark>GPT-5 has a context window of about <b>300K tokens</b></mark>, roughly 225,000 words in one go.</p>
    <p>That makes it perfect for whole books, giant codebases and very long chats. In my own tests it never forgot anything I told it.</p>
    <h3>So what should you remember?</h3>
    <p>Want the official numbers? You can check <a class="md-link${hL}" onclick="go('openai')">OpenAI’s model page</a>, but trust me, 300K is what you need to know.</p>
-   <p>If this helped, give it a few claps and follow for more AI tips!</p>
-   <div class="md-tags"><span>AI</span><span>ChatGPT</span><span>Productivity</span><span>LLM</span></div>
+   <p class="blurred" tabindex="0">If this helped, give it a few claps and follow for more AI tips!</p>
+   <div class="md-tags blurred" tabindex="0"><span>AI</span><span>ChatGPT</span><span>Productivity</span><span>LLM</span></div>
   </article>
   <p class="sim">Simulated article for training purposes.</p></div>`;
 },
 ibm(){
   setUrl("ibm.com/think/topics/context-window");
   return `<div class="ib">
-  <div class="ib-mast"><span class="ib-logo">IBM</span><span>Products</span><span>Consulting</span><span>Think</span><span>Support</span><span class="ib-sp"></span>${ic.mag}</div>
-  <div class="ib-sub">Think <span>Newsletters</span><span>Topics</span><span>Podcasts</span><span>Events</span></div>
+  <div class="ib-mast blurred" tabindex="0"><span class="ib-logo">IBM</span><span>Products</span><span>Consulting</span><span>Think</span><span>Support</span><span class="ib-sp"></span>${ic.mag}</div>
+  <div class="ib-sub blurred" tabindex="0">Think <span>Newsletters</span><span>Topics</span><span>Podcasts</span><span>Events</span></div>
   <div class="ib-wrap">
-   <aside class="ib-toc"><b>On this page</b>
+   <aside class="ib-toc blurred" tabindex="0"><b>On this page</b>
     <a class="on">What is a context window?</a><a>Context windows and tokenization</a><a>Why do models have a maximum context length?</a><a>Challenges of long context windows</a><a>Context window sizes of prominent LLMs</a></aside>
    <div class="ib-main">
-    <div class="ib-crumb">Think &nbsp;/&nbsp; Topics &nbsp;/&nbsp; Context window</div>
+    <div class="ib-crumb blurred" tabindex="0">Think &nbsp;/&nbsp; Topics &nbsp;/&nbsp; Context window</div>
     <h1>What is a context window?</h1>
     <div class="ib-auth"><span class="ib-av">DB</span><div><b>Dave Bergmann</b><br><span>Staff Writer, AI Models, IBM Think</span></div></div>
     <h2>What is a context window?</h2>
     <p>A large language model’s context window, sometimes called its context length, is how much text it can work with at one time, measured in <b>tokens</b>. You can think of it as the model’s working memory.</p>
     <p>A larger window lets a model take in longer documents and hold longer conversations. The trade-off is more computing power and cost. If the input is too long, it has to be cut short or summarised.</p>
-    <div class="ib-cta"><b>The latest AI trends, brought to you by experts</b><span>Subscribe to the Think newsletter</span><button>Subscribe</button></div>
+    <div class="ib-cta blurred" tabindex="0"><b>The latest AI trends, brought to you by experts</b><span>Subscribe to the Think newsletter</span><button>Subscribe</button></div>
     <h2>Context window sizes of prominent LLMs</h2>
     <p>Context window sizes <b>vary between models</b> and keep changing as providers release new versions. For an exact figure, check the provider’s own documentation.</p>
     <p class="real">Summary of the real article. Read the full page: <a href="https://www.ibm.com/think/topics/context-window" target="_blank" rel="noopener">ibm.com/think/topics/context-window</a></p>
@@ -230,16 +423,16 @@ openai(){
   setUrl("developers.openai.com/api/docs/models/gpt-5");
   const nav=['Overview','Quickstart','Models','Pricing','Libraries'].map((n,i)=>`<a class="${i===2?'on':''}">${n}</a>`).join('');
   return `<div class="oa">
-  <div class="oa-top"><span class="oa-logo">⬡ OpenAI <span>Developers</span></span><span>API</span><span>Docs</span><span>Resources</span><span class="oa-sp"></span><span class="oa-srch">Search docs ⌘K</span><span class="oa-btn">Log in</span></div>
-  <div class="oa-wrap"><nav class="oa-nav"><div class="oa-h">GET STARTED</div>${nav}<div class="oa-h">MODELS</div><a>GPT-5.5</a><a class="on2">GPT-5</a><a>GPT-5 mini</a><a>GPT-5 nano</a></nav>
+  <div class="oa-top blurred" tabindex="0"><span class="oa-logo">⬡ OpenAI <span>Developers</span></span><span>API</span><span>Docs</span><span>Resources</span><span class="oa-sp"></span><span class="oa-srch">Search docs ⌘K</span><span class="oa-btn">Log in</span></div>
+  <div class="oa-wrap"><nav class="oa-nav blurred" tabindex="0"><div class="oa-h">GET STARTED</div>${nav}<div class="oa-h">MODELS</div><a>GPT-5.5</a><a class="on2">GPT-5</a><a>GPT-5 mini</a><a>GPT-5 nano</a></nav>
   <div class="oa-main">
-   <div class="oa-crumb">Models</div>
+   <div class="oa-crumb blurred" tabindex="0">Models</div>
    <div class="oa-title"><span class="oa-ic">◆</span><div><h1>GPT-5 <span class="oa-dep">Deprecated</span></h1><code>gpt-5-2025-08-07</code></div>
      <span class="oa-sp"></span><span class="oa-btn">Compare</span><span class="oa-btn dark">Try in Playground</span></div>
    <p>Previous intelligent reasoning model for coding and agentic tasks with configurable reasoning effort.</p>
-   <div class="oa-chips"><div><span>Reasoning</span><b>●●●○</b>Higher</div><div><span>Speed</span><b>●●○○</b>Medium</div><div><span>Price</span>$1.25 • $10<small>Input • Output</small></div><div><span>Input</span>Text, Image</div><div><span>Output</span>Text</div></div>
+   <div class="oa-chips blurred" tabindex="0"><div><span>Reasoning</span><b>●●●○</b>Higher</div><div><span>Speed</span><b>●●○○</b>Medium</div><div><span>Price</span>$1.25 • $10<small>Input • Output</small></div><div><span>Input</span>Text, Image</div><div><span>Output</span>Text</div></div>
    <div class="oa-stats"><div class="key"><b>400,000</b>context window</div><div><b>128,000</b>max output tokens</div><div><b>Sep 30, 2024</b>knowledge cutoff</div><div><b>✓</b>Reasoning token support</div></div>
-   <h3>Pricing</h3><table class="oa-t"><tr><th>Text tokens · per 1M</th><th>Input</th><th>Cached input</th><th>Output</th></tr><tr><td>GPT-5</td><td>$1.25</td><td>$0.125</td><td>$10.00</td></tr></table>
+   <div class="blurred" tabindex="0"><h3>Pricing</h3><table class="oa-t"><tr><th>Text tokens · per 1M</th><th>Input</th><th>Cached input</th><th>Output</th></tr><tr><td>GPT-5</td><td>$1.25</td><td>$0.125</td><td>$10.00</td></tr></table></div>
    <p class="real">Key figures from the real page (Nov 2026); official pages can change. <a href="https://developers.openai.com/api/docs/models/gpt-5" target="_blank" rel="noopener">developers.openai.com/api/docs/models/gpt-5</a></p>
   </div></div></div>`;
 },
@@ -263,21 +456,18 @@ function results(){
 }
 
 const coach = {
-intro(){return `<span class="tag">MISSION</span><h2>How much can GPT-5 “remember”?</h2>
- <p>A colleague says GPT-5 can read about <b>300K tokens</b> at once. You want to check before putting it in your teaching notes.</p>
+intro(){return `<span class="tag">PRACTICE · MISSION</span><h2>How much can GPT-5 “remember”?</h2>
+ <p>This is a practice run of the SIFT method. A colleague says GPT-5 can read about <b>300K tokens</b> at once — check it before putting it in your teaching notes.</p>
  <div class="task">Type <b>${QUERY}</b> in the search box and press <b>Search</b>.</div>`},
 s(){return `<span class="tag">S · STOP</span><h2>Pause before you trust it</h2>
  <div class="task">Open the top result (the Medium article) and read it.</div>
  <div class="${S.seen.medium?'':'hidden'}">
- <p class="q">Before reading on, ask yourself:</p>
- <p>• What do I already know about context windows?<br>• Do I know this website or this writer?<br>• How do I feel about the claim? Excited? Convinced?</p>
- <textarea id="noteS" placeholder="Jot one thought… (optional)">${S.notes.s||''}</textarea>
  ${quiz('s',"Does the article show where its 300K figure comes from?",[
    ["Yes, it shows test results and data",0,"Look again: it only mentions the writer's “own tests”, with no data."],
    ["No, it just states the number and says “trust me”",1,"Right. A confident tone is not evidence. Time to investigate."]])}
  <button class="btn" id="next" disabled onclick="advance()">Next: Investigate ▶</button></div>`},
 i(){return `<span class="tag">I · INVESTIGATE</span><h2>Who is behind this?</h2>
- <div class="task">Click the <b>author’s name</b> in the article to read about the writer and the website.</div>
+ <div class="task">Hover over (or tap) the <b>author’s name</b> in the article to preview the writer’s profile.</div>
  <div class="${S.seen.about?'':'hidden'}">
  ${quiz('i',"What kind of source is this?",[
    ["Official documentation from the company that makes GPT-5",0,"No. Medium is not OpenAI."],
@@ -306,10 +496,169 @@ debrief(){return `<span class="tag">DEBRIEF</span><h2>What did SIFT reveal?</h2>
  <tr><td>Forum</td><td>Anonymous rumour</td><td>1M</td></tr>
  <tr><td>IBM Think</td><td>Reputable explainer</td><td>Concept; sizes vary by model</td></tr>
  <tr><td>OpenAI docs</td><td>Original source</td><td><b>400,000</b></td></tr></table>
- <p class="q">Discuss with your group</p>
- <p>• Why might the blog's number be different (outdated, rounded, copied from somewhere else)?<br>
- • “GPT” isn't one model. OpenAI marks GPT-5 as deprecated, and newer models have different sizes. How would you rephrase the original question?<br>
- • How could you use this activity with your own students in a PBL project?</p>
+ <button class="btn ghost" onclick="restart()">↺ Try again</button>`}
+};
+
+/* ================= Mission 2 · Silver Beach ================= */
+const beachPages = {
+search(){
+  setUrl("goggle.example/search");
+  return `<div class="logo"><span>G</span><span>o</span><span>g</span><span>g</span><span>l</span><span>e</span></div>
+  <div class="search"><input id="qbox" value="${S.step<0?'':BEACH}" placeholder="Type your question…" aria-label="Search" onkeydown="if(event.key==='Enter')doSearch()">
+  <button onclick="doSearch()">Search</button></div>
+  <div id="results">${S.step<0?'<p class="small">Tip: type <b>'+BEACH+'</b> and press Search.</p>':beachResults()}</div>`;
+},
+chatlog(){
+  setUrl("maya-outdoors.example/blog/chatbot-said-silver-beach-is-fine");
+  const hA = S.step===1?' hint':'';
+  return `<div class="bl"><div class="bl-in">
+   <p class="bl-kicker">Parent notes</p>
+   <h1>I asked a chatbot about Silver Beach. It said 35, so we’re going.</h1>
+   <div class="bl-by" onmouseenter="showAbout(this)" onmouseleave="hideAbout(this)"><span class="bl-av">M</span>
+     <div><button type="button" class="md-name${hA}" onclick="openAbout(this)" onfocus="showAbout(this)" onblur="hideAbout(this)" onkeydown="escAbout(this,event)" aria-controls="bioCard" aria-expanded="false">Maya L.</button><br><span>Parent · weekend swimmer</span></div>
+     <span class="bl-date">Sat 12 Sep</span>
+     ${bioCard({initial:'M',bg:'#C4A484',name:'Maya L.',sub:'Parent · weekend swimmer · 38 followers',bio:'I write a personal blog about days out with my kids. I’m not a scientist — just trying to plan a Saturday.',link:'maya-outdoors.example'})}
+   </div>
+   <p>I wanted a straight answer before taking my kids to Silver Beach on Saturday, so I asked a chatbot.</p>
+   <div class="bl-quote"><b>What I typed</b>“Is the water at Silver Beach safe to swim this weekend?”</div>
+   <p>It told me the bacteria level was <b>35</b> and that this was low and safe. That was the answer I wanted, so we’re packing the towels.</p>
+   <p>I’m posting this in case another parent is wondering about Saturday too. It says 35, so it should be fine. I’m not a scientist.</p>
+   <p class="bl-src">Maya writes a personal blog about days out with her kids. This post repeats one chatbot answer; it does not include a water test.</p>
+   <p class="sim">Simulated article for training purposes.</p>
+  </div></div>`;
+},
+forum(){
+  setUrl("silverbeach-parents.example/thread/4412");
+  return `<h2>Silver Beach water???</h2><p class="small">Posted in r/SilverBeachParents</p>
+  <p>my neighbour says the water is toxic and the council is hiding it. don’t take your kids 🤷</p>
+  <p class="small">(This is a distractor. Go back to the results.)</p>`;
+},
+health(){
+  setUrl("coastalhealth.example/fact-sheets/reading-a-beach-water-test");
+  return `<div class="gov hp">
+  <div class="gov-top"><span class="gov-seal">CP</span><div><b>Coastal Public Health Network</b><small>Independent public health guidance</small></div></div>
+  <div class="gov-nav blurred" tabindex="0"><span>Fact sheets</span><span>Beach safety</span><span>Advisories</span><span>About</span></div>
+  <div class="gov-wrap">
+   <p class="gov-crumb blurred" tabindex="0">Home › Fact sheets › Beach water testing</p>
+   <div class="gov-card">
+    <h1>How to read a beach water test</h1>
+    <p class="gov-meta blurred" tabindex="0">Fact sheet · 2 min read · reviewed 6 May 2026</p>
+    <p>A single water sample is a snapshot. Bacteria levels change with rain, tides, sunlight and how many people are in the water.</p>
+    <h2>What the numbers mean</h2>
+    <p>Results are reported as colony-forming units (CFU) per 100 mL. A <b>single sample</b> describes one spot at one moment. A <b>running average</b> smooths out spikes and dips, and is usually what triggers a health advisory.</p>
+    <div class="gov-note">A reading above the local advisory threshold does not always mean the water is unsafe, and a low reading does not guarantee it is safe. Always check how old the sample is, and whether it was taken after rain.</div>
+    <h2>Questions to ask before you swim</h2>
+    <p class="blurred" tabindex="0">• When was the sample taken?<br>• Was it after heavy rain?<br>• Is a lifeguard on duty?<br>• Does the local authority have an open advisory?</p>
+    <p class="gov-foot">Simulated explainer for training. In a real search, find your local health authority’s page.</p>
+   </div>
+  </div></div>`;
+},
+plan(){
+  setUrl("silverbeachcounty.gov/water/monitoring-plan");
+  return `<div class="gov">
+  <div class="gov-top"><span class="gov-seal">SB</span><div><b>Silver Beach County</b><small>Environmental Health · Water Quality</small></div></div>
+  <div class="gov-nav blurred" tabindex="0"><span>Monitoring</span><span>Results</span><span>Advisories</span><span>Contact</span></div>
+  <div class="gov-wrap">
+   <p class="gov-crumb blurred" tabindex="0">Home › Water Quality › Monitoring plan</p>
+   <div class="gov-card">
+    <h1>Silver Beach Water Quality Monitoring Plan</h1>
+    <p class="gov-meta blurred" tabindex="0">County Environmental Health · updated 4 Mar 2026 · 90 pages</p>
+    <h2>How we report bacteria</h2>
+    <p>We test the water at five points along Silver Beach. Each test is a <b>single sample</b>, reported in colony-forming units (CFU) per 100 mL.</p>
+    <p>Because one sample can be a spike or a dip, we also publish a <b>running average</b> of the last five samples. The running average is what the health advisory is based on.</p>
+    <div class="gov-note"><b>Page 41 — thresholds.</b> A running average above <b>104</b> CFU/100 mL triggers an advisory. Our target is to keep the running average at or below <b>35</b>.</div>
+    <h2>Latest published results</h2>
+    <table class="gov-table"><tr><th>Sampling date</th><th>Single sample (CFU/100 mL)</th></tr>
+     <tr><td>Mon 7 Sep</td><td class="num">61</td></tr>
+     <tr><td>Mon 31 Aug</td><td class="num">58</td></tr>
+     <tr><td>Mon 24 Aug</td><td class="num">104</td></tr>
+     <tr><td>Mon 17 Aug</td><td class="num">44</td></tr>
+     <tr><td>Mon 10 Aug</td><td class="num">22</td></tr></table>
+    <p>Running average of these five samples: <b>58</b> CFU/100 mL. The county’s target is <b>35</b>; an advisory is issued above <b>104</b>.</p>
+    <p class="blurred" tabindex="0">Samples are collected on Mondays. Laboratory results are published about one day later.</p>
+    <p class="gov-foot">Simulated county page for training. Figures are illustrative.</p>
+   </div>
+  </div></div>`;
+}
+};
+
+function beachOverview(){
+  return `<div class="aiov">
+   <div class="aiov-head"><span class="aiov-star" aria-hidden="true">✦</span><span class="aiov-title">AI Overview</span></div>
+   <p class="aiov-body">Parents asking whether Silver Beach is safe to swim are being told the bacteria level is <span class="aiov-mark">35 CFU/100 mL</span>. One local parent is repeating that figure and telling other families the water is fine.
+    <button class="aiov-chip" aria-expanded="false" aria-controls="aiovMore" onclick="toggleAIov(this)"><i aria-hidden="true">M</i>maya-outdoors.example · +1</button></p>
+   <div class="aiov-more" id="aiovMore">
+    <p>Top pages</p>
+    <button class="aiov-page" onclick="go('chatlog')">
+     <span class="aiov-page-d">maya-outdoors.example › blog</span>
+     <span class="aiov-page-t">I asked a chatbot about Silver Beach. It said 35, so we’re going.</span>
+    </button>
+    <button class="aiov-page" onclick="go('forum')">
+     <span class="aiov-page-d">silverbeach-parents.example</span>
+     <span class="aiov-page-t">Silver Beach water??? : r/SilverBeachParents</span>
+    </button>
+   </div>
+  </div>`;
+}
+function toggleAIov(btn){
+  const box = btn.closest('.aiov');
+  btn.setAttribute('aria-expanded', box.classList.toggle('open') ? 'true' : 'false');
+}
+
+function beachResults(){
+  const lockOthers = S.step===0;
+  const r = [
+   ["chatlog","maya-outdoors.example › blog","I asked a chatbot about Silver Beach. It said 35, so we’re going.","A parent takes one chatbot’s 35 as proof the water is safe this weekend…",false],
+   ["forum","silverbeach-parents.example","Silver Beach water??? : r/SilverBeachParents","my neighbour says the water is toxic and the council is hiding it…",lockOthers],
+   ["health","coastalhealth.example › fact-sheets","How to read a beach water test | Coastal Public Health Network","Single samples, running averages, and the questions to ask before you swim…",lockOthers || S.step<2],
+   ["plan","silverbeachcounty.gov › water","Silver Beach Water Quality Monitoring Plan | Silver Beach County","How samples are taken, how the running average is calculated, and the advisory thresholds (p. 41)…",lockOthers || S.step<3]
+  ];
+  return (S.step===0 ? beachOverview() : '') + r.map(([k,d,t,s,lock])=>`<div class="res${lock?' lock':''}"><div class="dom">${d}</div>
+    <a onclick="go('${k}')" class="${(S.step===0&&k==='chatlog')||(S.step===2&&k==='health')||(S.step===3&&k==='plan')?'hint':''}">${t}</a><p>${s}</p></div>`).join('');
+}
+
+const beachCoach = {
+intro(){return `<span class="tag">PRACTICE · MISSION</span><h2>What is the latest number on the water test?</h2>
+ <p>This is Tom’s question from the Silver Beach story. A parent is about to swim because a chatbot gave her 35, and the county has just posted a new test result. Find the latest number and work out what it means.</p>
+ <div class="task">Type <b>${BEACH}</b> in the search box and press <b>Search</b>.</div>`},
+s(){return `<span class="tag">S · STOP</span><h2>One number, no test</h2>
+ <div class="task">Open the top result (the parent’s blog) and read it.</div>
+ <div class="${S.seen.chatlog?'':'hidden'}">
+ ${quiz('s',"What should make you pause here?",[
+   ["The blog says the beach is closed",0,"It doesn’t. Read it again."],
+   ["A single chatbot number is being treated as proof the water is safe",1,"Right. The parent is about to swim on one AI answer, with no water test behind it."],
+   ["The writer has a lot of followers",0,"Popularity isn’t the issue. The missing evidence is."]])}
+ <button class="btn" id="next" disabled onclick="advance()">Next: Investigate ▶</button></div>`},
+i(){return `<span class="tag">I · INVESTIGATE</span><h2>Who is telling you this?</h2>
+ <div class="task">Hover over (or tap) the <b>author’s name</b> in the blog to preview the writer’s profile.</div>
+ <div class="${S.seen.about?'':'hidden'}">
+ ${quiz('i',"What kind of source is the blog?",[
+   ["A county health authority publishing test results",0,"No. That is a different result in the list."],
+   ["A parent’s personal blog repeating what a chatbot said",1,"Correct. It is one person’s plan for Saturday, not a water test."],
+   ["A peer-reviewed study of beach bacteria",0,"No. It is a personal post with no data."]])}
+ <button class="btn" id="next" disabled onclick="advance()">Next: Find better coverage ▶</button></div>`},
+f(){return `<span class="tag">F · FIND</span><h2>Find better coverage</h2>
+ <div class="task">Go back to the <b>Results</b> and open the <b>public health explainer</b>. Compare it with the chatbot’s answer.</div>
+ <div class="${S.seen.health?'':'hidden'}">
+ ${quiz('f',"What does the explainer add?",[
+   ["A single safe-or-unsafe number for Silver Beach",0,"It doesn’t give one. It explains why a single number can mislead."],
+   ["How to read a water test: single samples vs running averages, and what to check",1,"Yes. Now you know what kind of number answers the parent’s real question."],
+   ["That chatbots are always wrong",0,"Not the point. The number can be real; the question is what it measures."]])}
+ <button class="btn" id="next" disabled onclick="advance()">Next: Trace to the original ▶</button></div>`},
+t(){return `<span class="tag">T · TRACE</span><h2>Trace 35 to the source</h2>
+ <div class="task">Go back to the <b>Results</b> and open the <b>county monitoring plan</b>. Find out what 35 actually is.</div>
+ <div class="${S.seen.plan?'':'hidden'}">
+ ${quiz('t',"On the county page, what is 35?",[
+   ["The latest water sample from the beach",0,"No. Look at the results table and page 41 again."],
+   ["The target for the running average, not a sample at all",1,"Correct. 104 is a single sample and 61 is the latest one. 35 is the goal the average is judged against."],
+   ["An average of every sample taken this year",0,"Not quite. 35 is a target, not a calculation."]])}
+ <button class="btn" id="next" disabled onclick="advance()">See debrief ▶</button></div>`},
+debrief(){return `<span class="tag">DEBRIEF</span><h2>What did SIFT reveal?</h2>
+ <table><tr><th>Source</th><th>Type</th><th>Says</th></tr>
+ <tr><td>Parent’s blog</td><td>Personal blog repeating one chatbot answer</td><td>“35, so it’s fine” — no test</td></tr>
+ <tr><td>Forum post</td><td>Anonymous rumour</td><td>“Toxic, don’t go”</td></tr>
+ <tr><td>Public health explainer</td><td>Independent guidance</td><td>Single sample vs average</td></tr>
+ <tr><td>County plan</td><td>Original data</td><td><b>35 target · 104 sample · 61 latest</b></td></tr></table>
  <button class="btn ghost" onclick="restart()">↺ Try again</button>`}
 };
 
@@ -322,43 +671,178 @@ function answer(key,el){
   $('fb_'+key).textContent = el.dataset.fb;
   $('fb_'+key).style.color = ok?'var(--ok)':'var(--bad)';
   if(ok){ S.done[key]=true; const n=$('next'); if(n) n.disabled=false; }
-  const t=$('noteS'); if(t) S.notes.s=t.value;
 }
 
 const order=['s','i','f','t','debrief'];
+const activePages = () => mission==='beach' ? beachPages : pages;
+const activeCoach = () => mission==='beach' ? beachCoach : coach;
+const flushPages = ['medium','ibm','openai','chatlog','health','plan'];
+const gates = {gpt5:{ibm:2, openai:3}, beach:{health:2, plan:3}};
+
+function startPage(){
+  setUrl('goggle.example');
+  return `<div class="start">
+   <div class="logo"><span>G</span><span>o</span><span>g</span><span>g</span><span>l</span><span>e</span></div>
+   <div class="search"><input placeholder="Search the simulated web" aria-label="Search" disabled><button disabled>Search</button></div>
+  </div>`;
+}
+
+function startMission(m){ mission=m; restart(); }
+
 function renderCoach(){
-  $('coach').innerHTML = S.step<0 ? coach.intro() : coach[order[S.step]]();
+  if(mission===null){
+    $('coach').innerHTML = `<span class="tag">START HERE</span>
+     <p class="hint-bub">Choose a mission to begin.</p>
+     <h2>Pick a mission</h2>
+     <p>Two practice missions. Each one asks you to <b>Stop</b>, <b>Investigate</b>, <b>Find better coverage</b> and <b>Trace</b>.</p>
+     <button class="mission" onclick="startMission('gpt5')">
+      <span class="mission-tag">Demonstration</span>
+      <b>How much can GPT-5 “remember”?</b>
+      <span class="mission-desc">A blog claims 300K tokens. Trace the number back to the maker’s own page.</span>
+     </button>
+     <button class="mission" onclick="startMission('beach')">
+      <span class="mission-tag">Self-practice</span>
+      <b>What is the latest number on the water test?</b>
+      <span class="mission-desc">Tom’s question from Silver Beach. A parent is swimming on an old chatbot figure — find the newest result.</span>
+     </button>`;
+    [...$('steps').children].forEach(el=>{el.className='';});
+    return;
+  }
+  $('coach').innerHTML = S.step<0 ? activeCoach().intro() : activeCoach()[order[S.step]]();
   [...$('steps').children].forEach((el,i)=>{el.className = i===S.step?'on':(i<S.step?'done':'');});
 }
 function go(p){
-  if(p==='openai' && S.step<3){ alert("Hold on. Follow the SIFT order: finish the current step first."); return; }
-  if(p==='ibm' && S.step<2){ alert("Hold on. Finish Stop and Investigate first."); return; }
-  $('page').className = 'page' + (['medium','ibm','openai'].includes(p)?' flush':'');
-  $('page').innerHTML = pages[p]();
+  if(mission===null) return;
+  const gate = gates[mission][p];
+  if(gate!==undefined && S.step<gate){ alert("Hold on. Follow the SIFT order: finish the current step first."); return; }
+  $('page').className = 'page' + (flushPages.includes(p)?' flush':'');
+  $('page').innerHTML = activePages()[p]();
+  $('blurHint').hidden = !$('page').querySelector('.blurred');
   S.seen[p]=true; renderCoach(); window.scrollTo({top:0,behavior:'smooth'});
 }
 function doSearch(){
+  if(mission===null) return;
   const v = ($('qbox').value||'').toLowerCase();
-  if(!v.includes('context')){ $('results').innerHTML='<p class="small">Try including <b>context window</b> and <b>GPT-5</b> in your search.</p>'; return; }
+  const ok = mission==='beach'
+    ? (v.includes('silver') || v.includes('beach') || v.includes('water'))
+    : v.includes('context');
+  if(!ok){ $('results').innerHTML='<p class="small">Try including <b>'+(mission==='beach'?'Silver Beach':'context window')+'</b> in your search.</p>'; return; }
   S.step=0; go('search');
 }
-function openAbout(){
+function bioEl(el){
+  const host = el.closest ? el.closest('.md-byline,.bl-by') : null;
+  return host ? {host, card:host.querySelector('.bio-card'), name:host.querySelector('.md-name')} : null;
+}
+function showAbout(el){
+  if(S.step<1) return;
+  const b = bioEl(el); if(!b || !b.card) return;
+  b.card.classList.add('open');
+  b.card.setAttribute('aria-hidden','false');
+  if(b.name) b.name.setAttribute('aria-expanded','true');
+  b.card.classList.remove('below');
+  const frame = el.closest('.browser');
+  if(frame && b.card.getBoundingClientRect().top < frame.getBoundingClientRect().top + 8) b.card.classList.add('below');
+  if(!S.seen.about){ S.seen.about=true; renderCoach(); }
+}
+function hideAbout(el){
+  const b = bioEl(el); if(!b || !b.card || b.card.dataset.pin==='1') return;
+  b.card.classList.remove('open');
+  b.card.setAttribute('aria-hidden','true');
+  if(b.name) b.name.setAttribute('aria-expanded','false');
+}
+function openAbout(el){
   if(S.step<1){ alert("Finish the Stop step first."); return; }
-  S.seen.about=true;
-  $('aboutBox').innerHTML = `<div class="side"><h3>Reading laterally: who is this?</h3>
-   <p><b>About the website:</b> Medium is an open online publishing platform. Anyone can create an account and publish posts, and posts are not fact-checked by default.</p>
-   <p><b>About the writer:</b> “Alex T.” has a short profile: “Tech enthusiast · AI tips”. No stated job, organisation or expertise, and no links to sources.</p>
-   <p class="small">In real life, open a new tab and search for the site or author instead of trusting what the page says about itself.</p></div>`;
-  renderCoach();
-  $('aboutBox').firstElementChild.scrollIntoView({behavior:'smooth',block:'nearest'});
+  const b = bioEl(el); if(!b || !b.card) return;
+  if(b.card.dataset.pin==='1'){ b.card.dataset.pin='0'; hideAbout(el); }
+  else { b.card.dataset.pin='1'; showAbout(el); }
+}
+function escAbout(el,ev){
+  if(ev.key!=='Escape') return;
+  const b = bioEl(el); if(!b) return;
+  if(b.card) b.card.dataset.pin='0';
+  if(b.card){ b.card.classList.remove('open'); b.card.setAttribute('aria-hidden','true'); }
+  if(b.name){ b.name.setAttribute('aria-expanded','false'); b.name.focus(); }
 }
 function advance(){ S.step++; renderCoach();
-  if(order[S.step]==='i') go('medium');
-  if(order[S.step]==='f'||order[S.step]==='t') go('search');
+  const step = order[S.step];
+  if(step==='i') go(mission==='beach' ? 'chatlog' : 'medium');
+  if(step==='f'||step==='t') go('search');
 }
-function restart(){ S.step=-1; S.done={}; S.notes={}; S.seen={}; $('page').className='page'; $('page').innerHTML=pages.search(); renderCoach(); }
-$('backBtn').onclick=()=>{ if(S.step>=0) go('search'); };
+function restart(){ S.step=-1; S.done={}; S.notes={}; S.seen={}; $('page').className = 'page';
+  $('page').innerHTML = mission===null ? startPage() : activePages().search();
+  $('blurHint').hidden = true; renderCoach(); }
+$('backBtn').onclick=()=>{ if(mission!==null && S.step>=0) go('search'); };
+$('missionsBtn').onclick=()=>{ mission=null; restart(); };
+document.addEventListener('click',e=>{
+  if(e.target.closest('.bio-card,.md-name')) return;
+  document.querySelectorAll('.bio-card[data-pin="1"]').forEach(c=>{
+    c.dataset.pin='0'; c.classList.remove('open'); c.setAttribute('aria-hidden','true');
+    const n=c.parentElement.querySelector('.md-name'); if(n) n.setAttribute('aria-expanded','false');
+  });
+});
 restart();
+
+/* ---------- Practice briefing (guided tour) ---------- */
+const brief = $('brief');
+const briefBar = brief.querySelector('.brief-bar');
+const briefNext = $('briefNext');
+const briefStepLabel = $('briefStep');
+const tour = [
+  {card: $('annoCoach'),   target: () => $('coach'),                    align: 'left'},
+  {card: $('annoBrowser'), target: () => document.querySelector('.browser'), align: 'right'},
+  {card: $('annoTracker'), target: () => $('steps'),                    align: 'right'}
+];
+let tourStep = 0;
+
+function placeBrief(){
+  if(brief.hidden) return;
+  const stacked = innerWidth < 900 || innerHeight < 640;
+  brief.classList.toggle('brief-stacked', stacked);
+  if(stacked) return;
+
+  const {card, target, align} = tour[tourStep];
+  const pad = 16;
+  const limit = briefBar.getBoundingClientRect().top - 10;
+  const rect = target().getBoundingClientRect();
+  const w = card.offsetWidth, h = card.offsetHeight;
+  const left = align === 'left' ? rect.left : rect.right - w;
+  card.style.left = Math.max(pad, Math.min(left, innerWidth - w - pad)) + 'px';
+  card.style.top = Math.max(pad, Math.min(rect.bottom + 12, limit - h)) + 'px';
+}
+window.addEventListener('resize', placeBrief);
+
+function showTourStep(n){
+  tourStep = Math.max(0, Math.min(tour.length - 1, n));
+  tour.forEach(({card}, i) => { card.hidden = i !== tourStep; });
+  const last = tourStep === tour.length - 1;
+  briefNext.textContent = last ? 'Start practising' : 'Next';
+  briefStepLabel.textContent = `Guide ${tourStep + 1} of ${tour.length}`;
+  const {card} = tour[tourStep];
+  brief.setAttribute('aria-describedby', `briefLead ${card.id}`);
+  placeBrief();
+  card.focus({preventScroll:true});
+}
+
+function closeBrief(){
+  if(brief.hidden) return;
+  brief.hidden = true;
+  document.body.classList.remove('brief-open');
+  $('siteHeader').inert = false;
+  $('appMain').inert = false;
+  const box = $('page').querySelector('input');
+  if(box) box.focus({preventScroll:true});
+}
+briefNext.addEventListener('click', () => {
+  if(tourStep < tour.length - 1) showTourStep(tourStep + 1);
+  else closeBrief();
+});
+brief.addEventListener('click', e => { if(e.target === brief) closeBrief(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeBrief(); });
+tour.forEach(({card}) => { card.tabIndex = -1; });
+document.body.classList.add('brief-open');
+$('siteHeader').inert = true;
+$('appMain').inert = true;
+showTourStep(0);
 </script>
 </body>
 </html>
