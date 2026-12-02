@@ -6,35 +6,40 @@
 <title>SIFT Search Simulator — PBL Facilitation Series</title>
 <meta name="description" content="Practise the SIFT fact-checking moves on simulated searches about GPT-5's context window and a Silver Beach water-safety question.">
 <style>
-:root{--or:#EC693A;--pe:#FDEBDD;--pe2:#FFF4EC;--te:#1A9BA0;--nv:#002060;--ink:#2B2B2B;--gr:#6B7280;--ok:#2E8B57;--bad:#C0392B;--line:#E9DCD2}
+:root{--or:#EC693A;--or-d:#B0401A;--pe:#FDEBDD;--pe2:#FFF4EC;--te:#1A9BA0;--nv:#002060;--ink:#2B2B2B;--gr:#6B7280;--ok:#2E8B57;--bad:#C0392B;--line:#E9DCD2}
 *{box-sizing:border-box}
 body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#FBF7F3}
 header{background:#fff;border-bottom:3px solid var(--or);padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header h1{margin:0;font-size:20px;color:var(--or);font-family:"Berlin Sans FB Demi","Segoe UI",sans-serif}
+header h1{margin:0;font-size:20px;color:var(--or-d);font-family:"Berlin Sans FB Demi","Segoe UI",sans-serif}
 header .sub{color:var(--gr);font-size:14px}
-header .home{font-size:14px;color:var(--te);text-decoration:none;margin-left:8px}
+header .home{font-size:14px;color:#0E6E72;text-decoration:none;margin-left:8px}
 header .home:hover{text-decoration:underline}
 .steps{display:flex;gap:6px;margin-left:auto}
-.steps span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--or);color:var(--or);background:#fff;font-size:16px}
-.steps span.on{background:var(--or);color:#fff}
-.steps span.done{background:var(--pe);color:var(--or)}
+.steps span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--or);color:var(--or-d);background:#fff;font-size:16px}
+.steps span.on{background:var(--or-d);border-color:var(--or-d);color:#fff}
+.steps span.done{background:var(--pe);color:var(--or-d)}
 main{display:grid;grid-template-columns:360px 1fr;gap:18px;padding:18px;max-width:1320px;margin:0 auto}
-@media(max-width:900px){main{grid-template-columns:1fr}}
+@media(max-width:900px){main{grid-template-columns:1fr}body.mission-on main>.browser{order:-1}}
 .coach{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;align-self:start;position:sticky;top:12px}
-.coach .tag{display:inline-block;background:var(--or);color:#fff;border-radius:20px;padding:3px 12px;font-weight:700;font-size:13px;letter-spacing:.5px}
+.coach .tag{display:inline-block;background:var(--or-d);color:#fff;border-radius:20px;padding:3px 12px;font-weight:700;font-size:13px;letter-spacing:.5px}
 .coach h2{margin:10px 0 6px;color:var(--nv);font-size:22px}
 .coach p{line-height:1.45;margin:8px 0}
 .task{background:var(--pe2);border-left:4px solid var(--or);padding:10px 12px;border-radius:6px;margin:10px 0}
 .q{margin:14px 0 6px;font-weight:700;color:var(--nv)}
 .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font:inherit}
 .opt:hover{border-color:var(--or)}
+.opt.right,.opt.wrong{position:relative;padding-left:34px}
 .opt.right{background:#E8F5EE;border-color:var(--ok)}
 .opt.wrong{background:#FCEBEA;border-color:var(--bad)}
+.opt.right::before,.opt.wrong::before{position:absolute;left:12px;top:9px;font-weight:700;line-height:1.35}
+.opt.right::before{content:"✓";color:var(--ok)}
+.opt.wrong::before{content:"✕";color:var(--bad)}
 .fb{font-size:14px;margin-top:6px;min-height:1em}
 textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
-.btn{background:var(--or);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+.btn{background:var(--or-d);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
 .btn[disabled]{opacity:.35;cursor:not-allowed}
-.btn.ghost{background:#fff;color:var(--or);border:2px solid var(--or)}
+.btn.ghost{background:#fff;color:var(--or-d);border:2px solid var(--or)}
+.opt:focus-visible,.btn:focus-visible,.search input:focus-visible,.search button:focus-visible,.bar button:focus-visible,.blurred:focus-visible,header .home:focus-visible{outline:3px solid var(--nv);outline-offset:2px}
 .browser{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:560px}
 .bar{background:#F1ECE8;padding:8px 10px;display:flex;gap:8px;align-items:center}
 .bar .dots i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;background:#E0B8A4}
@@ -44,7 +49,7 @@ textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:8
 .page.flush{padding:0}
 .search{display:flex;gap:8px;margin-bottom:18px}
 .search input{flex:1;padding:12px 16px;border:2px solid var(--nv);border-radius:24px;font:inherit;font-size:17px}
-.search button{border:0;background:var(--or);color:#fff;border-radius:24px;padding:0 20px;font:inherit;font-weight:700;cursor:pointer}
+.search button{border:0;background:var(--or-d);color:#fff;border-radius:24px;padding:0 20px;font:inherit;font-weight:700;cursor:pointer}
 .logo{font-family:"Century Gothic","Futura","Segoe UI",sans-serif;font-weight:600;font-size:32px;line-height:1.1;letter-spacing:-1.2px;margin-bottom:12px}
 .logo span:nth-child(1){color:#4285F4}
 .logo span:nth-child(2){color:#EA4335}
@@ -63,12 +68,12 @@ textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:8
 .side{background:var(--pe2);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 auto 20px;max-width:680px}
 .side h3{margin:0 0 6px;color:var(--nv)}
 table{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}
-th{background:var(--or);color:#fff;text-align:left;padding:8px}
+th{background:var(--or-d);color:#fff;text-align:left;padding:8px}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:nth-child(even) td{background:var(--pe2)}
 .small{font-size:13px;color:var(--gr)}
 .hidden{display:none}
-.sim{font-size:12px;color:#999;text-align:center;padding:8px}
+.sim{font-size:12px;color:#5F5F5F;text-align:center;padding:8px}
 /* ---------- Practice briefing (click-through overlay) ---------- */
 .brief{position:fixed;inset:0;z-index:100;background:rgba(43,43,43,.22)}
 .brief[hidden]{display:none}
@@ -91,6 +96,9 @@ tr:nth-child(even) td{background:var(--pe2)}
 .brief-cta{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none}
 .brief-note{margin:0;max-width:220px;font-size:12.5px;line-height:1.4;text-align:right;color:#616872}
 .brief-actions{display:flex;align-items:center;gap:14px}
+.brief-skip{background:none;border:0;padding:2px;font:inherit;font-size:12.5px;font-weight:600;color:#616872;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.brief-skip:hover{color:var(--nv)}
+.brief-skip:focus-visible{outline:3px solid var(--nv);outline-offset:3px;border-radius:4px}
 .brief-step{margin:0;font-size:12.5px;font-weight:600;color:#616872;white-space:nowrap}
 .brief .btn{margin-top:0;flex:none}
 .brief .btn:focus-visible{outline:3px solid var(--nv);outline-offset:3px}
@@ -111,7 +119,7 @@ body.brief-open{overflow:hidden}
 .mission{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px 15px 14px;margin-top:10px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .mission:hover{border-color:var(--or);box-shadow:0 8px 20px rgba(0,0,0,.07)}
 .mission:focus-visible{outline:3px solid var(--nv);outline-offset:3px}
-.mission-tag{display:inline-block;background:var(--pe);color:#A8431C;border-radius:20px;padding:2px 10px;font-size:11.5px;font-weight:700;letter-spacing:.4px;margin-bottom:7px}
+.mission-tag{display:inline-block;background:var(--pe);color:var(--or-d);border-radius:20px;padding:2px 10px;font-size:11.5px;font-weight:700;letter-spacing:.4px;margin-bottom:7px}
 .mission b{display:block;font-size:16px;line-height:1.35;color:var(--nv);margin:0 0 4px}
 .mission-desc{display:block;font-size:13.5px;line-height:1.45;color:#5B6169}
 /* ---------- Neutral start page ---------- */
@@ -151,14 +159,14 @@ body.brief-open{overflow:hidden}
 /* ---------- Local blog look ---------- */
 .bl{background:#fff;font-family:Georgia,"Times New Roman",serif;color:#222}
 .bl-in{max-width:680px;margin:0 auto;padding:36px 26px 30px}
-.bl-kicker{margin:0 0 8px;font-family:Calibri,"Segoe UI",sans-serif;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#8A7F74}
+.bl-kicker{margin:0 0 8px;font-family:Calibri,"Segoe UI",sans-serif;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#6B5F54}
 .bl h1{margin:0 0 12px;font-size:36px;line-height:1.2}
 .bl-by{display:flex;align-items:center;gap:10px;font-family:Calibri,"Segoe UI",sans-serif;font-size:14px;color:#6B645C;border-bottom:1px solid #EEE;padding-bottom:16px;margin-bottom:22px;position:relative}
-.bl-av{width:38px;height:38px;border-radius:50%;background:#C4A484;color:#fff;display:grid;place-items:center;font:700 15px Calibri,"Segoe UI",sans-serif}
+.bl-av{width:38px;height:38px;border-radius:50%;background:#8A6A47;color:#fff;display:grid;place-items:center;font:700 15px Calibri,"Segoe UI",sans-serif}
 .bl p{margin:0 0 18px;font-size:18px;line-height:1.65}
-.bl-date{font:13px Calibri,"Segoe UI",sans-serif;color:#8A7F74;margin-left:auto}
+.bl-date{font:13px Calibri,"Segoe UI",sans-serif;color:#6B5F54;margin-left:auto}
 .bl-quote{margin:0 0 20px;padding:14px 18px;background:#FBF7F3;border-radius:8px;font-size:17px;line-height:1.55;color:#3D3833}
-.bl-quote b{font-family:Calibri,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:#A8431C;display:block;margin-bottom:6px}
+.bl-quote b{font-family:Calibri,"Segoe UI",sans-serif;font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:var(--or-d);display:block;margin-bottom:6px}
 .bl-src{font:14px/1.5 Calibri,"Segoe UI",sans-serif;color:#6B645C;border-top:1px solid #EEE;padding-top:16px;margin-top:8px}
 /* ---------- County / health department look ---------- */
 .gov{background:#F4F6F8;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:#1F2A33;min-height:100%}
@@ -182,7 +190,7 @@ body.brief-open{overflow:hidden}
 .gov-table th{background:#EEF4F9;color:#123A5C;font-weight:600;font-size:13px}
 .gov-table td.num{font-variant-numeric:tabular-nums;font-weight:600}
 .gov-big{font-size:15px}
-.gov-foot{font-size:12px;color:#6C7C8A;margin-top:18px;padding-top:14px;border-top:1px solid #E6EBF0}
+.gov-foot{font-size:12px;color:#56646F;margin-top:18px;padding-top:14px;border-top:1px solid #E6EBF0}
 .hp .gov-top{background:#14532D}
 .hp .gov-nav{background:#0B3D20}
 .hp .gov-nav span:first-child{background:#1E7A46}
@@ -196,7 +204,7 @@ body.brief-open{overflow:hidden}
 .md-logo{font-family:Georgia,"Times New Roman",serif;font-weight:900;font-size:27px;letter-spacing:-1px;color:#000}
 .md-search{background:#F9F9F9;border-radius:20px;padding:8px 16px;color:#6B6B6B;font-size:14px;width:220px}
 .md-sp{flex:1}.md-write{color:#6B6B6B;font-size:14px}
-.md-me{width:32px;height:32px;border-radius:50%;background:#C4A484;color:#fff;display:grid;place-items:center;font-size:14px}
+.md-me{width:32px;height:32px;border-radius:50%;background:#8A6A47;color:#fff;display:grid;place-items:center;font-size:14px}
 .md-art{max-width:680px;margin:0 auto;padding:36px 24px 10px}
 .md-member{font-size:14px;display:flex;align-items:center;gap:6px;margin-bottom:10px}
 .md-art h1{font-size:40px;line-height:1.2;font-weight:700;letter-spacing:-.6px;margin:0 0 8px}
@@ -254,21 +262,21 @@ body.brief-open{overflow:hidden}
 .oa{background:#fff;font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:#0d0d0d}
 .oa-top{display:flex;gap:20px;align-items:center;padding:12px 20px;border-bottom:1px solid #ececec;font-size:14px}
 .oa-logo{font-weight:600;font-size:16px}.oa-logo span{font-weight:400;color:#5d5d5d}.oa-sp{flex:1}
-.oa-srch{border:1px solid #e5e5e5;border-radius:8px;padding:6px 12px;color:#8f8f8f;font-size:13px}
+.oa-srch{border:1px solid #e5e5e5;border-radius:8px;padding:6px 12px;color:#5D5D5D;font-size:13px}
 .oa-btn{border:1px solid #e5e5e5;border-radius:999px;padding:6px 14px;font-size:13px}.oa-btn.dark{background:#0d0d0d;color:#fff;border-color:#0d0d0d}
 .oa-wrap{display:grid;grid-template-columns:200px 1fr}
 .oa-nav{border-right:1px solid #ececec;padding:16px 10px;font-size:14px}
 .oa-nav a{display:block;padding:6px 10px;border-radius:6px;color:#3c3c3c}.oa-nav a.on{font-weight:600}.oa-nav a.on2{background:#f3f3f3;font-weight:600}
-.oa-h{font-size:11px;color:#8f8f8f;letter-spacing:.6px;margin:14px 10px 6px}
+.oa-h{font-size:11px;color:#5D5D5D;letter-spacing:.6px;margin:14px 10px 6px}
 .oa-main{padding:24px 32px}
-.oa-crumb{font-size:13px;color:#8f8f8f}
+.oa-crumb{font-size:13px;color:#5D5D5D}
 .oa-title{display:flex;align-items:center;gap:14px;margin:10px 0;flex-wrap:wrap}
 .oa-ic{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#ffb38a,#b6a6ff);display:grid;place-items:center;color:#fff;font-size:22px}
 .oa-title h1{margin:0;font-size:28px;font-weight:600}.oa-title code{font-size:13px;color:#5d5d5d}
 .oa-dep{font-size:12px;font-weight:500;background:#f3f3f3;color:#5d5d5d;border-radius:6px;padding:2px 8px;vertical-align:middle}
 .oa-chips{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #ececec;border-radius:12px;margin:18px 0;font-size:14px}
 .oa-chips div{padding:12px 14px;border-right:1px solid #ececec}.oa-chips div:last-child{border:0}
-.oa-chips span{display:block;color:#8f8f8f;font-size:12px;margin-bottom:4px}.oa-chips b{display:block;letter-spacing:2px}.oa-chips small{display:block;color:#8f8f8f}
+.oa-chips span{display:block;color:#5D5D5D;font-size:12px;margin-bottom:4px}.oa-chips b{display:block;letter-spacing:2px}.oa-chips small{display:block;color:#5D5D5D}
 .oa-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0 20px}
 .oa-stats div{border:1px solid #ececec;border-radius:12px;padding:14px;font-size:13px;color:#5d5d5d}
 .oa-stats b{display:block;font-size:20px;color:#0d0d0d;font-weight:600}
@@ -306,6 +314,7 @@ body.brief-open{overflow:hidden}
     <div class="brief-cta">
       <p class="brief-note">No real websites are loaded. You can restart at any time.</p>
       <div class="brief-actions">
+        <button class="brief-skip" id="briefSkip" type="button">Skip tour</button>
         <p class="brief-step" id="briefStep">Guide 1 of 3</p>
         <button class="btn" id="briefNext">Next</button>
       </div>
@@ -517,7 +526,7 @@ chatlog(){
    <div class="bl-by" onmouseenter="showAbout(this)" onmouseleave="hideAbout(this)"><span class="bl-av">M</span>
      <div><button type="button" class="md-name${hA}" onclick="openAbout(this)" onfocus="showAbout(this)" onblur="hideAbout(this)" onkeydown="escAbout(this,event)" aria-controls="bioCard" aria-expanded="false">Maya L.</button><br><span>Parent · weekend swimmer</span></div>
      <span class="bl-date">Sat 12 Sep</span>
-     ${bioCard({initial:'M',bg:'#C4A484',name:'Maya L.',sub:'Parent · weekend swimmer · 38 followers',bio:'I write a personal blog about days out with my kids. I’m not a scientist — just trying to plan a Saturday.',link:'maya-outdoors.example'})}
+     ${bioCard({initial:'M',bg:'#8A6A47',name:'Maya L.',sub:'Parent · weekend swimmer · 38 followers',bio:'I write a personal blog about days out with my kids. I’m not a scientist — just trying to plan a Saturday.',link:'maya-outdoors.example'})}
    </div>
    <p>I wanted a straight answer before taking my kids to Silver Beach on Saturday, so I asked a chatbot.</p>
    <div class="bl-quote"><b>What I typed</b>“Is the water at Silver Beach safe to swim this weekend?”</div>
@@ -663,13 +672,15 @@ debrief(){return `<span class="tag">DEBRIEF</span><h2>What did SIFT reveal?</h2>
 };
 
 function quiz(key,q,opts){
-  return `<p class="q">${q}</p>`+opts.map((o,i)=>`<button class="opt" onclick="answer('${key}',this)" data-ok="${o[1]}" data-fb="${o[2].replace(/"/g,'&quot;')}">${o[0]}</button>`).join('')+`<div class="fb" id="fb_${key}"></div>`;
+  return `<p class="q">${q}</p>`+opts.map((o,i)=>`<button class="opt" onclick="answer('${key}',this)" data-ok="${o[1]}" data-fb="${o[2].replace(/"/g,'&quot;')}">${o[0]}</button>`).join('')+`<div class="fb" id="fb_${key}" role="status" aria-live="polite"></div>`;
 }
 function answer(key,el){
   const ok = el.dataset.ok==="1";
+  const fb = $('fb_'+key);
+  el.parentElement.querySelectorAll('.opt').forEach(o=>{ if(o!==el) o.classList.remove('right','wrong'); });
   el.classList.add(ok?'right':'wrong');
-  $('fb_'+key).textContent = el.dataset.fb;
-  $('fb_'+key).style.color = ok?'var(--ok)':'var(--bad)';
+  fb.textContent = el.dataset.fb;
+  fb.style.color = ok?'var(--ok)':'var(--bad)';
   if(ok){ S.done[key]=true; const n=$('next'); if(n) n.disabled=false; }
 }
 
@@ -769,6 +780,7 @@ function advance(){ S.step++; renderCoach();
   if(step==='f'||step==='t') go('search');
 }
 function restart(){ S.step=-1; S.done={}; S.notes={}; S.seen={}; $('page').className = 'page';
+  document.body.classList.toggle('mission-on', mission!==null);
   $('page').innerHTML = mission===null ? startPage() : activePages().search();
   $('blurHint').hidden = true; renderCoach(); }
 $('backBtn').onclick=()=>{ if(mission!==null && S.step>=0) go('search'); };
@@ -823,26 +835,36 @@ function showTourStep(n){
   card.focus({preventScroll:true});
 }
 
+const TOUR_KEY = 'siftTourSeen';
+function tourSeen(){ try{ return localStorage.getItem(TOUR_KEY) === '1'; }catch(e){ return false; } }
+function markTourSeen(){ try{ localStorage.setItem(TOUR_KEY, '1'); }catch(e){} }
+
 function closeBrief(){
   if(brief.hidden) return;
   brief.hidden = true;
+  markTourSeen();
   document.body.classList.remove('brief-open');
   $('siteHeader').inert = false;
   $('appMain').inert = false;
-  const box = $('page').querySelector('input');
+  const box = $('page').querySelector('input:not([disabled])') || $('coach').querySelector('button');
   if(box) box.focus({preventScroll:true});
 }
 briefNext.addEventListener('click', () => {
   if(tourStep < tour.length - 1) showTourStep(tourStep + 1);
   else closeBrief();
 });
+$('briefSkip').addEventListener('click', closeBrief);
 brief.addEventListener('click', e => { if(e.target === brief) closeBrief(); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeBrief(); });
 tour.forEach(({card}) => { card.tabIndex = -1; });
-document.body.classList.add('brief-open');
-$('siteHeader').inert = true;
-$('appMain').inert = true;
-showTourStep(0);
+if(tourSeen()){
+  brief.hidden = true;
+} else {
+  document.body.classList.add('brief-open');
+  $('siteHeader').inert = true;
+  $('appMain').inert = true;
+  showTourStep(0);
+}
 </script>
 </body>
 </html>
