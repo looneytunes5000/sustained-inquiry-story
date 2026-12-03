@@ -15,7 +15,9 @@ archive/legacy-media/
 .screenshots/
 
 # raw source material: briefs, PPTX decks, original footage. Stays on disk, not in git.
-QFT/
-video/
-archive/
+# Root-anchored: on Windows git ignore matching is case-insensitive, so a bare
+# "QFT/" would also swallow standalone/qft/ and app/public/qft/.
+/QFT/
+/video/
+/archive/
 *.docx
