@@ -4,16 +4,18 @@ tools/php/
 api/data/
 *.db
 .playwright-mcp/
-spec_extract.txt
-spec_tables.txt
-pbl-resources-full.png
-# verification screenshots (demo/QA artifacts, not source)
-[0-9][0-9]-*.png
+# archived legacy media: raw scene images, old-build screenshots, derived text.
+# The live assets are app/public/story; this folder is reference only.
+archive/legacy-media/
 
-# raw story media lives in app/public/story; the drop folder keeps only the script
-story/*.jpg
-story/*.mp3
-story/*.mp4
 # agent scratch
 .claude/
 .superpowers/
+.trae/
+.screenshots/
+
+# raw source material: briefs, PPTX decks, original footage. Stays on disk, not in git.
+QFT/
+video/
+archive/
+*.docx

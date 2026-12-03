@@ -12,6 +12,7 @@ export default function StoryStage({
   showAlt,
   onRetry,
   onLeave,
+  elapsed = 0,
 }: {
   scene: StoryScene;
   captions: boolean;
@@ -20,8 +21,14 @@ export default function StoryStage({
   showAlt?: boolean;
   onRetry: () => void;
   onLeave: () => void;
+  /* Seconds into the narration; picks the caption cue. */
+  elapsed?: number;
 }) {
   const alt = showAlt && scene.imageAlt ? scene.imageAlt : null;
+  // The last cue that has started — between lines the previous one holds,
+  // so the strip never blinks empty.
+  const cue =
+    [...scene.captions].reverse().find((c) => c.start <= elapsed) ?? scene.captions[0];
   return (
     <div className="relative">
       <figure className="overflow-hidden rounded-xl border border-ink/10 bg-white p-2 shadow-md">
@@ -52,10 +59,16 @@ export default function StoryStage({
       {captions && (
         <div
           data-testid="caption-strip"
-          className="mt-2 rounded-lg bg-ink px-4 py-3 text-[14px] leading-relaxed text-cream"
+          aria-live="polite"
+          className="mt-2 min-h-[4.5rem] rounded-lg bg-ink px-4 py-3 text-[15px] leading-relaxed text-cream"
         >
-          {scene.transcript ? (
-            scene.transcript
+          {cue ? (
+            <>
+              {cue.speaker && (
+                <span className="mr-2 font-semibold text-note">{cue.speaker}:</span>
+              )}
+              {cue.text}
+            </>
           ) : (
             <span className="opacity-70">Caption script for this scene is not loaded yet.</span>
           )}

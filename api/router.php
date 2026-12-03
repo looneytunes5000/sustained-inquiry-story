@@ -19,7 +19,7 @@ if ($path !== '/' && is_file($static)) {
         'jpeg' => 'image/jpeg', 'webp' => 'image/webp', 'ico' => 'image/x-icon',
         'json' => 'application/json', 'map' => 'application/json',
         'mp4' => 'video/mp4', 'mp3' => 'audio/mpeg', 'vtt' => 'text/vtt',
-        'txt' => 'text/plain',
+        'txt' => 'text/plain', 'html' => 'text/html; charset=utf-8',
     ];
     $ext = strtolower(pathinfo($static, PATHINFO_EXTENSION));
     $mime = $types[$ext] ?? 'application/octet-stream';

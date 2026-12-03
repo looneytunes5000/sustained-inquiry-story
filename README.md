@@ -1,98 +1,82 @@
-# Sustained Inquiry: Pre-Session Prep
+# Sustained Inquiry: Story, QFT and SIFT
 
-Self-paced interactive webapp that VTC teacher trainees complete **before** the live
-1.5-hour PBL training session on Sustained Inquiry. It builds foundational understanding,
-gives hands-on practice, and captures trainee responses so the trainer can personalise
-the live session.
+A single public site for VTC teachers, in the order the workshop uses it:
 
-**Status: demo build** — sections 1, 2, 4, 6 + completion screen + trainer dashboard.
-Sections 3 (Sort-It-Out) and 5 (QFT Practice) arrive in phase 2 and appear as locked
-nav items. See `docs/superpowers/plans/2026-09-17-sustained-inquiry-prep-webapp.md`.
+1. **The Story** — a ten-scene visual story of one class carrying a driving
+   question through QFT, gathering and critique, with narration, captions and
+   four optional micro videos.
+2. **Question Formulation Technique** — the five QFT steps, in the order you
+   would run them, each with its rules, tip, slide exercise and clip, closing on
+   a one-screen recap. The Silver Beach class runs through the five clips.
+3. **SIFT Search Simulator** — a self-contained page for practising the SIFT
+   fact-checking moves (Stop, Investigate the source, Find better coverage,
+   Trace to the original).
+
+The landing at `/` introduces all three and links to them; `/story` is the
+player, `/qft` the teaching page and `/sift` the simulator (which mounts
+`sift.html`, kept as a self-contained page). There is no
+sign-in: story progress is kept in `localStorage` (`pbl:story_progress`), so a
+returning viewer is offered resume or restart.
+
+The earlier self-paced pre-work flow (S0 entry form, S1–S6, quiz, completion
+screen, `/admin` dashboard) has been retired; its sources are kept in
+`archive/pre-work/` for reference only.
 
 ## Architecture
 
 ```
-app/    React SPA (Vite + TypeScript + Tailwind v4) → builds to static files
-api/    Thin PHP 8 API (PDO) — SQLite locally, MySQL on the VTC server
+app/         React 19 SPA (Vite + TypeScript + Tailwind v4) → app/dist
+app/public/  Runtime assets: story media (public/story/), QFT clips
+             (public/qft/) + sift.html
+standalone/  Second Vite root publishing the same landing + story + QFT + SIFT
+api/         PHP 8 router (serves app/dist, byte-range media) — historical
 ```
 
-No login: trainees identify with name + email on the landing page; the same email
-resumes their progress. The trainer dashboard lives at the secret URL `/admin`,
-guarded by the password in `api/config.php`.
+`app/public/story/` is the single media root both builds copy from. To replace a
+scene image, drop the new file over the same filename there and rebuild — never
+edit a `dist/`.
 
 ## Local development
 
-One-time:
-
 ```bash
-# 1. Portable PHP (no admin rights) — see plan Task 2 Step 1
-mkdir -p tools && curl -L -o tools/php.zip <php-8.3-nts-win64-zip-url>
-unzip -q tools/php.zip -d tools/php && rm tools/php.zip
-cp tools/php/php.ini-development tools/php/php.ini
-#   in php.ini: set extension_dir="ext", uncomment pdo_sqlite + sqlite3 + pdo_mysql
+cd app && npm install     # once per root
+cd app && npm run dev     # Vite on :5173 — landing, /story, /qft, /sift
 
-# 2. Frontend deps
-cd app && npm install
+cd standalone && npm install
+cd standalone && npm run dev   # same pages under /sustained-inquiry-story/
 ```
 
-Every day (two terminals):
+### Tests and builds
 
 ```bash
-# terminal 1 — API on :8090
-api/../tools/php/php.exe -S 127.0.0.1:8090 api/router.php   # from repo root:
-tools/php/php.exe -S 127.0.0.1:8090 api/router.php
-
-# terminal 2 — Vite dev server on :5173 (proxies /api → :8090)
-cd app && npm run dev
+cd app && npm test            # Vitest + Testing Library
+cd app && npm run build       # tsc -b && vite build → app/dist
+cd standalone && npm run build                                  # → standalone/dist
+tools/php/php.exe -S 127.0.0.1:8090 api/router.php              # one-port demo
 ```
 
-Open http://localhost:5173 · dashboard at http://localhost:5173/admin
+Serving everything on one port: `api/router.php` serves `/api` (legacy), the
+static files under `app/dist` (including `sift.html`), and falls back to
+`app/dist/index.html` for client-side routes. Media is served with byte ranges so
+the narration can seek.
 
-### Tests
+## Deploy to the VTC server
 
-```bash
-cd app && npm test          # Vitest (autosave timing, store logic, components)
-bash api/tests/run-all.sh   # PHP API integration tests (scratch SQLite DB)
-```
+Upload `app/dist/*` as the webroot. Everything is static; request the SIFT
+practice at `/sift` (or the underlying page at `/sift.html`).
 
-## Offline demo (workshop laptop)
-
-```bash
-cd app && npm run build       # → app/dist/
-tools/php/php.exe -S 127.0.0.1:8090 api/router.php
-```
-
-One port serves everything at http://127.0.0.1:8090 — no internet needed
-(fonts are self-hosted via npm). Click **Load demo data** in `/admin` first.
-
-## Deploy to the VTC server (PHP + MySQL)
-
-1. Create a MySQL database, import `api/schema.mysql.sql`.
-2. Edit `api/config.php`:
-   - `db.dsn` → `mysql:host=...;dbname=...;charset=utf8mb4` + user/pass
-   - `admin_password` → change it
-   - `seed_enabled` → `false`
-   - `session.date/time/venue/deadline` → the real session details
-3. Upload `app/dist/*` as the webroot (or subfolder) + the `api/` folder beside it.
-4. Ask IT to enable `mod_rewrite` (see `api/.htaccess`), or map `/api` to `api/index.php`.
-5. When the real provocation video exists: set `video.enabled=true` + `video.url`
-   (+ captions) in `api/config.php` — S1 swaps its written scenario comparison
-   (spec Appendix A) for the player automatically.
-
-## Content editing guide
+## Content editing
 
 | What | Where |
 |------|-------|
-| Session date/time/venue/deadline, video, admin password, seed toggle | `api/config.php` |
-| Section copy, quiz questions, inquiry-cycle nodes + discipline examples | `app/src/content.ts`, `app/src/quiz.ts` |
-| Sort-It-Out cards, QFT content (phase 2) | `spec_tables.txt` / `spec_extract.txt` (source of truth) |
+| Scenes, stages, questions, driving question, captions | `app/src/data/story-manifest.ts` |
+| Scene narration + images | `app/public/story/` (`scene-01…10.mp3/.jpg`) |
+| QFT step clips + posters | `app/public/qft/` (`step-1…5.mp4/.jpg`) |
+| QFT page copy | `app/src/sections/QFT.tsx` |
+| SIFT simulator | `app/public/sift.html` |
+| Landing copy | `app/src/sections/Landing.tsx` |
 
-Trainee-facing quiz/feedback text is verbatim from `spec.docx` — change it only with
-the trainer's sign-off.
-
-## Trainer workflow before the live session
-
-1. Open `/admin`, sign in.
-2. **Overview**: completion tracker + quiz aggregates (% first-attempt correct per
-   question — the spec's 80% success criterion is readable at a glance).
-3. **Responses**: filter by subject area, search, **Export CSV** for the session prep doc.
+Story copy is verbatim from `story/Story 2.docx`; change it only with the
+trainer's sign-off. Scene 6 is two panels under one filename pair
+(`scene-06a.jpg` 0–12 s, `scene-06b.jpg` 13–30 s) that cross-fade at the audio
+midpoint.

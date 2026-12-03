@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  BIG_QUESTION,
+  DRIVING_QUESTION,
   NTK_QUESTIONS,
+  PRIORITY_QUESTION_IDS,
   STAGES,
   STORY_SCENES,
 } from "./story-manifest";
@@ -15,10 +16,8 @@ import {
 } from "./story";
 
 describe("story manifest", () => {
-  it("has exactly fifteen scenes, numbered 1..15 in order", () => {
-    expect(STORY_SCENES.map((s) => s.id)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-    ]);
+  it("has exactly ten scenes, numbered 1..10 in order", () => {
+    expect(STORY_SCENES.map((s) => s.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 
   it("points every scene at its own numbered audio asset", () => {
@@ -29,31 +28,46 @@ describe("story manifest", () => {
     }
   });
 
-  it("gives only scene 4 a second panel sharing its narration", () => {
+  it("gives only scene 6 a second panel sharing its narration", () => {
     const withAlt = STORY_SCENES.filter((s) => s.imageAlt);
-    expect(withAlt.map((s) => s.id)).toEqual([4]);
-    expect(STORY_SCENES[3].imageAlt).toBe("/story/scene-04b.jpg");
+    expect(withAlt.map((s) => s.id)).toEqual([6]);
+    expect(STORY_SCENES[5].image).toBe("/story/scene-06a.jpg");
+    expect(STORY_SCENES[5].imageAlt).toBe("/story/scene-06b.jpg");
+  });
+
+  it("titles scene 1 as the question with a catch", () => {
+    expect(STORY_SCENES[0].title).toBe("A Question With a Catch");
+  });
+
+  it("gives every scene captions and a transcript built from them", () => {
+    for (const scene of STORY_SCENES) {
+      expect(scene.captions.length).toBeGreaterThan(0);
+      expect(scene.transcript).toBe(scene.captions.map((c) => c.text).join(" "));
+    }
   });
 
   it("uses canonical Q-numbers with no gaps and no duplicates", () => {
     const ids = NTK_QUESTIONS.map((q) => q.id).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
     expect(new Set(ids).size).toBe(ids.length);
-    // Q1–Q14 are the story's own questions; Q15–Q17 are raised later by
-    // answers, so the canonical set is the contiguous run through Q17.
-    expect(ids).toEqual(Array.from({ length: 17 }, (_, i) => `Q${i + 1}`));
+    expect(ids).toEqual(Array.from({ length: 14 }, (_, i) => `Q${i + 1}`));
   });
 
-  it("keeps the big question verbatim", () => {
-    expect(BIG_QUESTION).toBe(
-      "Design a way to help a parent decide whether to let a child swim here.",
+  it("only reveals questions that exist in the canonical set", () => {
+    const known = new Set(NTK_QUESTIONS.map((q) => q.id));
+    for (const scene of STORY_SCENES) {
+      for (const id of Object.keys(scene.reveals)) expect(known.has(id)).toBe(true);
+    }
+  });
+
+  it("keeps the driving question verbatim", () => {
+    expect(DRIVING_QUESTION).toBe(
+      "How might we design a sign that helps a parent decide whether a child should swim here?",
     );
   });
 
   it("covers every scene id in exactly one of the four stages", () => {
     const grouped = STAGES.flatMap((s) => s.sceneIds);
-    expect(grouped.sort((a, b) => a - b)).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-    ]);
+    expect(grouped.sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(STAGES.map((s) => s.id)).toEqual([
       "Driving Question",
       "QFT",
@@ -62,8 +76,12 @@ describe("story manifest", () => {
     ]);
   });
 
-  it("splits the stages 1 / 3 / 6 / 5", () => {
-    expect(STAGES.map((s) => s.sceneIds.length)).toEqual([1, 3, 6, 5]);
+  it("splits the stages 1 / 1 / 5 / 3", () => {
+    expect(STAGES.map((s) => s.sceneIds.length)).toEqual([1, 1, 5, 3]);
+  });
+
+  it("prioritises Q6, Q3 and Q10, in that order", () => {
+    expect(PRIORITY_QUESTION_IDS).toEqual(["Q6", "Q3", "Q10"]);
   });
 });
 
@@ -72,121 +90,128 @@ describe("story logic", () => {
     cardsAtScene(scene)
       .map((c) => c.id)
       .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+  const card = (scene: Parameters<typeof cardsAtScene>[0], id: string) =>
+    cardsAtScene(scene).find((c) => c.id === id)!;
 
   it("reveals nothing at scene 1", () => {
     expect(cardsAtScene(1)).toEqual([]);
   });
 
-  it("reveals exactly Q1–Q5 at scene 2, all raised", () => {
-    expect(idsAt(2)).toEqual(["Q1", "Q2", "Q3", "Q4", "Q5"]);
-    expect(cardsAtScene(2).every((c) => c.status === "raised")).toBe(true);
+  it("reveals exactly the ten QFT questions Q1–Q10 at scene 2", () => {
+    expect(idsAt(2)).toEqual(["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10"]);
+    expect(cardsAtScene(2).every((c) => c.revealedAt === 2)).toBe(true);
   });
 
-  it("adds nothing new at scene 3", () => {
-    expect(idsAt(3)).toEqual(["Q1", "Q2", "Q3", "Q4", "Q5"]);
-  });
-
-  it("adds Q6 and Q7 and parks Q4 at scene 4", () => {
-    expect(idsAt(4)).toEqual(["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7"]);
-    const cards = cardsAtScene(4);
-    expect(cards.find((c) => c.id === "Q4")!.status).toBe("parked");
-    expect(cards.find((c) => c.id === "Q6")!.fromId).toBe("Q1");
-  });
-
-  it("prioritises Q6/Q3/Q7 at scene 4, when the team chooses them", () => {
-    const at4 = cardsAtScene(4);
-    for (const id of ["Q6", "Q3", "Q7"]) {
-      expect(at4.find((c) => c.id === id)!.status).toBe("prioritised");
+  it("pairs each closed question Q1–Q5 with its open rewrite Q6–Q10", () => {
+    for (let i = 1; i <= 5; i++) {
+      expect(card(2, `Q${i + 5}`).fromId).toBe(`Q${i}`);
     }
-    // Scene 3 has nothing prioritised yet (Q3 exists but is still plain).
-    expect(
-      cardsAtScene(3).some((c) => c.status === "prioritised"),
-    ).toBe(false);
-    // Scene 5 adds the owners without changing the priority status.
-    const at5 = cardsAtScene(5);
-    expect(at5.find((c) => c.id === "Q6")!.owner).toBe("Tom");
-    expect(at5.find((c) => c.id === "Q6")!.status).toBe("prioritised");
-  });
-
-  it("reveals Q8 at scene 6 and Q9 at scene 7", () => {
-    expect(idsAt(6)).toContain("Q8");
-    expect(idsAt(6)).not.toContain("Q9");
-    expect(idsAt(7)).toContain("Q9");
-  });
-
-  it("settles Q9, Q1 and Q6 at scene 7, where the numbers are untangled", () => {
-    const at7 = cardsAtScene(7);
-    for (const id of ["Q9", "Q1", "Q6"]) {
-      expect(at7.find((c) => c.id === id)!.status).toBe("answered");
+    for (const id of ["Q1", "Q2", "Q4", "Q5"]) {
+      expect(card(2, id).status).toBe("reframed");
     }
   });
 
-  it("marks Q3 answered and Q10 unresolved at scene 8", () => {
-    const at8 = cardsAtScene(8);
-    expect(at8.find((c) => c.id === "Q3")!.status).toBe("answered");
-    expect(at8.find((c) => c.id === "Q3")!.outcome).toMatch(/bacteria/i);
-    expect(at8.find((c) => c.id === "Q10")!.status).toBe("open");
-  });
-
-  it("settles Q5, Q7 and Q2 at scene 9, the timeline scene", () => {
-    const at9 = cardsAtScene(9);
-    for (const id of ["Q5", "Q7", "Q2"]) {
-      expect(at9.find((c) => c.id === id)!.status).toBe("answered");
+  it("pins Q6/Q3/Q10 as prioritised at scene 2, when the team chooses them", () => {
+    const prioritised = cardsAtScene(2)
+      .filter((c) => c.status === "prioritised")
+      .map((c) => c.id)
+      .sort();
+    expect(prioritised).toEqual(["Q10", "Q3", "Q6"]);
+    for (const id of ["Q7", "Q8", "Q9"]) {
+      expect(card(2, id).status).toBe("raised");
     }
-    expect(idsAt(9)).toContain("Q11");
   });
 
-  it("discards Q8 and raises Q12 at scene 10", () => {
-    const at10 = cardsAtScene(10);
-    expect(at10.find((c) => c.id === "Q8")!.status).toBe("discarded");
-    expect(at10.find((c) => c.id === "Q12")).toBeTruthy();
+  it("splits the prioritised three between the team at scene 3 without changing them", () => {
+    expect(idsAt(3)).toEqual(idsAt(2));
+    expect(card(3, "Q6").owner).toBe("Tom");
+    expect(card(3, "Q3").owner).toBe("Priya");
+    expect(card(3, "Q10").owner).toBe("Felix");
+    for (const id of PRIORITY_QUESTION_IDS) {
+      expect(card(3, id).status).toBe("prioritised");
+    }
   });
 
-  it("answers Q11 and sharpens Q3 at scene 11", () => {
-    const at11 = cardsAtScene(11);
-    expect(at11.find((c) => c.id === "Q11")!.status).toBe("answered");
-    expect(at11.find((c) => c.id === "Q3")!.outcome).toMatch(/drowning/i);
+  it("changes nothing on the board at scene 4", () => {
+    expect(JSON.stringify(cardsAtScene(4))).toBe(JSON.stringify(cardsAtScene(3)));
   });
 
-  it("closes Q10 as unresolved at scene 12 and opens Q13/Q14", () => {
-    expect(cardsAtScene(12).find((c) => c.id === "Q10")!.status).toBe("answered");
-    expect(idsAt(13)).toContain("Q13");
-    expect(idsAt(14)).toContain("Q14");
+  it("answers Q11 and Q6 at scene 5 — the two numbers are different things", () => {
+    expect(idsAt(5)).toContain("Q11");
+    expect(idsAt(4)).not.toContain("Q11");
+    expect(card(5, "Q11").status).toBe("answered");
+    expect(card(5, "Q11").outcome).toMatch(/one sample/);
+    expect(card(5, "Q6").status).toBe("answered");
+    expect(card(5, "Q6").outcome).toMatch(/running average/i);
   });
 
-  it("changes nothing at the closing scene — the wall is already complete", () => {
-    expect(JSON.stringify(cardsAtScene(15))).toBe(JSON.stringify(cardsAtScene(14)));
-    expect(cardsAtScene(15)).toHaveLength(17);
-    expect(cardsAtScene(15).find((c) => c.id === "Q13")!.status).toBe("raised");
-    expect(cardsAtScene(15).find((c) => c.id === "Q14")!.status).toBe("open");
+  it("answers Q7 and Q10 at scene 6, the flagpole scene", () => {
+    expect(card(5, "Q7").status).toBe("raised");
+    expect(card(5, "Q10").status).toBe("prioritised");
+    expect(card(6, "Q7").status).toBe("answered");
+    expect(card(6, "Q7").outcome).toMatch(/empty pole/i);
+    expect(card(6, "Q10").status).toBe("answered");
+    expect(card(6, "Q10").outcome).toMatch(/five days old/i);
+  });
+
+  it("changes nothing on the board when the first sign is drafted at scene 7", () => {
+    expect(JSON.stringify(cardsAtScene(7))).toBe(JSON.stringify(cardsAtScene(6)));
+  });
+
+  it("opens Q12 at scene 8, where the rating turns out to miss drowning", () => {
+    expect(idsAt(7)).not.toContain("Q12");
+    expect(card(8, "Q12").status).toBe("open");
+    expect(card(8, "Q12").fromId).toBe("Q6");
+    expect(card(8, "Q12").parentId).toBe("Q6");
+  });
+
+  it("answers Q8, partly answers Q3 and reopens Q9 at scene 8", () => {
+    expect(card(8, "Q8").status).toBe("answered");
+    expect(card(8, "Q8").outcome).toMatch(/drowning/i);
+    expect(card(8, "Q3").status).toBe("open");
+    expect(card(8, "Q3").outcome).toMatch(/bacteria and drowning/i);
+    expect(card(8, "Q9").status).toBe("open");
+  });
+
+  it("raises Q13 at scene 9", () => {
+    expect(idsAt(8)).not.toContain("Q13");
+    expect(card(9, "Q13").status).toBe("raised");
+  });
+
+  it("closes at scene 10 with Q9 'not yet' and Q14 open — all fourteen on the board", () => {
+    expect(idsAt(9)).not.toContain("Q14");
+    expect(cardsAtScene(10)).toHaveLength(14);
+    expect(card(10, "Q9").status).toBe("open");
+    expect(card(10, "Q9").outcome).toMatch(/not yet/i);
+    expect(card(10, "Q14").status).toBe("open");
+    expect(card(10, "Q13").status).toBe("raised");
   });
 
   it("makes each prioritised question yield its own answer", () => {
-    const cards = cardsAtScene(9);
-    const q6 = cards.find((c) => c.id === "Q6")!.outcome!;
-    const q7 = cards.find((c) => c.id === "Q7")!.outcome!;
-    // Similar questions, different answers: "clean" resolves to a threshold,
+    const q6 = card(6, "Q6").outcome!;
+    const q10 = card(6, "Q10").outcome!;
+    // Similar questions, different answers: "clean" resolves to the numbers,
     // freshness to an age.
-    expect(q6).toMatch(/100 bacteria/i);
-    expect(q7).toMatch(/five days/i);
-    expect(q6).not.toBe(q7);
+    expect(q6).toMatch(/running average/i);
+    expect(q10).toMatch(/five days old/i);
+    expect(q6).not.toBe(q10);
   });
 
   it("grows new questions from answered prioritised ones", () => {
     // Each child names the parent that opened it, and appears only after it.
     const children = NTK_QUESTIONS.filter((q) => q.parentId);
     expect(children.map((c) => [c.id, c.parentId])).toEqual([
-      ["Q15", "Q6"],
-      ["Q16", "Q3"],
-      ["Q17", "Q7"],
+      ["Q12", "Q6"],
+      ["Q13", "Q10"],
     ]);
     for (const child of children) {
+      expect(PRIORITY_QUESTION_IDS).toContain(child.parentId);
       const reveal = STORY_SCENES.find((s) => s.reveals[child.id]);
       expect(reveal).toBeTruthy();
       const parentAnsweredAt = STORY_SCENES.find(
         (s) => s.reveals[child.parentId!]?.status === "answered",
       )!;
-      expect(reveal!.id).toBeGreaterThanOrEqual(parentAnsweredAt.id);
+      expect(reveal!.id).toBeGreaterThan(parentAnsweredAt.id);
     }
   });
 
@@ -204,39 +229,36 @@ describe("story logic", () => {
   it("spreads the settlements across scenes instead of dumping them at the end", () => {
     // An answered/discarded note appears at each of the scenes that found
     // something, not in one batch at the close.
-    const settledByScene = [7, 8, 9, 10, 11, 12].map(
+    const settledByScene = [5, 6, 7, 8].map(
       (s) =>
         cardsAtScene(s as Parameters<typeof cardsAtScene>[0]).filter(
           (c) => c.status === "answered" || c.status === "discarded",
         ).length,
     );
-    for (let i = 1; i < settledByScene.length; i++) {
-      expect(settledByScene[i]).toBeGreaterThanOrEqual(settledByScene[i - 1]);
-    }
-    expect(settledByScene[0]).toBeGreaterThan(0);
+    expect(settledByScene).toEqual([2, 4, 4, 5]);
+    expect(cardsAtScene(4).some((c) => c.status === "answered")).toBe(false);
   });
 
   it("unlocks only scenes at or before the furthest reached", () => {
     expect(isSceneUnlocked(3, 3)).toBe(true);
     expect(isSceneUnlocked(2, 3)).toBe(true);
     expect(isSceneUnlocked(4, 3)).toBe(false);
-    expect(isSceneUnlocked(15, 3)).toBe(false);
+    expect(isSceneUnlocked(10, 3)).toBe(false);
   });
 
-  it("advances 1→2 … 14→15 and stops after 15", () => {
+  it("advances 1→2 … 9→10 and stops after 10", () => {
     expect(nextScene(1)).toBe(2);
-    expect(nextScene(14)).toBe(15);
-    expect(nextScene(15)).toBeNull();
+    expect(nextScene(9)).toBe(10);
+    expect(nextScene(10)).toBeNull();
   });
 
   it("maps each scene to its stage", () => {
     expect(stageForScene(1).id).toBe("Driving Question");
     expect(stageForScene(2).id).toBe("QFT");
-    expect(stageForScene(4).id).toBe("QFT");
-    expect(stageForScene(5).id).toBe("Gather");
-    expect(stageForScene(10).id).toBe("Gather");
-    expect(stageForScene(11).id).toBe("Critique & Revision");
-    expect(stageForScene(15).id).toBe("Critique & Revision");
+    expect(stageForScene(3).id).toBe("Gather");
+    expect(stageForScene(7).id).toBe("Gather");
+    expect(stageForScene(8).id).toBe("Critique & Revision");
+    expect(stageForScene(10).id).toBe("Critique & Revision");
   });
 
   it("unlocks stages by their opening scene", () => {
@@ -244,16 +266,16 @@ describe("story logic", () => {
     expect(isStageUnlocked(driving, 1)).toBe(true);
     expect(isStageUnlocked(qft, 1)).toBe(false);
     expect(isStageUnlocked(qft, 2)).toBe(true);
-    expect(isStageUnlocked(gather, 4)).toBe(false);
-    expect(isStageUnlocked(gather, 5)).toBe(true);
-    expect(isStageUnlocked(critique, 10)).toBe(false);
-    expect(isStageUnlocked(critique, 11)).toBe(true);
+    expect(isStageUnlocked(gather, 2)).toBe(false);
+    expect(isStageUnlocked(gather, 3)).toBe(true);
+    expect(isStageUnlocked(critique, 7)).toBe(false);
+    expect(isStageUnlocked(critique, 8)).toBe(true);
   });
 
   it("round-trips furthest through the responses store", () => {
     expect(furthestFromResponses({})).toBe(1);
     expect(furthestFromResponses({ "0": { story_furthest: "4" } })).toBe(4);
     expect(furthestFromResponses({ "0": { story_furthest: "banana" } })).toBe(1);
-    expect(furthestFromResponses({ "0": { story_furthest: "99" } })).toBe(15);
+    expect(furthestFromResponses({ "0": { story_furthest: "99" } })).toBe(10);
   });
 });

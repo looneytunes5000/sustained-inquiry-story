@@ -29,6 +29,18 @@ html {
   background: var(--color-cream);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  scrollbar-color: var(--color-ink-soft) var(--color-cream-deep);
+}
+
+/* Browser surfaces: selection and link underlines stay in the same world as
+   the page rather than falling back to the browser's blue default. */
+::selection {
+  background: var(--color-note);
+  color: var(--color-ink);
+}
+
+a {
+  text-underline-offset: 0.2em;
 }
 
 h1, h2, h3, .font-display {
@@ -85,5 +97,44 @@ h1, h2, h3, .font-display {
 @media (prefers-reduced-motion: reduce) {
   .story-note {
     transition: none;
+  }
+}
+
+/* QFT page only: pretty wrapping removes single-word stragglers from long
+   prose, and balanced headings stop a display line ending on one short word.
+   Scoped so the landing and story keep their own wrapping. */
+.qft-prose :is(p, li, blockquote) {
+  text-wrap: pretty;
+}
+.qft-prose :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+/* Landing: the diagonal cut between activity 1 and 2. --cut is also read by
+   the panels either side so their padding clears the slope. It draws in once,
+   from a flat edge, with an exponential ease-out; reduced motion shows it
+   finished. Content is visible throughout. */
+.landing-cut {
+  --cut: 3rem;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%);
+  animation: landing-cut-in 1100ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+}
+.landing-cut + section {
+  --cut: 3rem;
+}
+@media (min-width: 64rem) {
+  .landing-cut,
+  .landing-cut + section {
+    --cut: 6rem;
+  }
+}
+@keyframes landing-cut-in {
+  from {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-cut {
+    animation: none;
   }
 }

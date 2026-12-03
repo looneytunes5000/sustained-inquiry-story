@@ -18,8 +18,9 @@ const UNSTAMPED = new Set(["raised", "parked"]);
  * scroll, because the growth of the list IS the point — a scrollbar hides it.
  *
  * Two tiers:
- *   - the three the team chose, pinned as a block from the moment they are
- *     chosen (scene 4), fixed order, held even after they are answered;
+ *   - the prioritised questions, pinned as a block from the moment they are
+ *     chosen (scene 2, end of the QFT), fixed order, held even after they
+ *     are answered;
  *   - everything else, as compact rows that accumulate down the column.
  *
  * The three get full note cards; the rest are short rows whose second line is
@@ -48,11 +49,11 @@ export default function StoryRail({ scene }: { scene: SceneId }) {
 
   return (
     <aside
-      aria-label="Questions on the wall"
+      aria-label="Driving Question Board"
       className="flex min-w-0 flex-col gap-2.5"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="font-display text-sm font-semibold text-plum">On the wall</h2>
+        <h2 className="font-display text-sm font-semibold text-plum">Driving Question Board</h2>
         <span className="text-[11px] tabular-nums text-ink-soft">
           {cards.length} question{cards.length === 1 ? "" : "s"}
         </span>
@@ -60,14 +61,14 @@ export default function StoryRail({ scene }: { scene: SceneId }) {
 
       {cards.length === 0 && (
         <p className="flex min-h-24 items-center justify-center rounded-xl border border-dashed border-ink/15 px-3 text-center text-sm italic text-ink-soft">
-          Nothing on the wall yet.
+          Nothing on the board yet.
         </p>
       )}
 
       {pinned.length > 0 && (
-        <section aria-label="The three prioritised questions">
+        <section aria-label="Prioritised Questions">
           <p className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-moss-deep">
-            <Pin size={11} aria-hidden="true" /> The three we chose
+            <Pin size={11} aria-hidden="true" /> Prioritised Questions
           </p>
           {/* Square notes side by side — the three read as one decision, not
               as a vertical list. Any question an answer opened hangs beneath

@@ -1,39 +1,34 @@
 import { cleanup, render, screen, act, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import Story, { useAppStoryShell } from "./Story";
+import Story, { type StoryShell } from "./Story";
 
 const mocks = vi.hoisted(() => ({
-  ready: true,
-  user: { name: "Alex Chan", email: "alex@school.edu.hk", subject_area: "Engineering" },
-  responses: {} as Record<string, Record<string, string>>,
-  saveResponse: vi.fn(),
+  saveFurthest: vi.fn(),
+  exit: vi.fn(),
 }));
 
-vi.mock("../session", () => ({
-  useSession: () => ({
-    ready: mocks.ready,
-    user: mocks.user,
-    responses: mocks.responses,
-    saveResponse: mocks.saveResponse,
-  }),
-}));
+const ADMITTED = { ready: true, admitted: true } as const;
 
-/** Mirrors App's StoryRoute: binds the screen to the (mocked) session. */
-function StoryRoute() {
-  return <Story shell={useAppStoryShell()} />;
-}
-
-function renderStory() {
-  return render(
-    <MemoryRouter initialEntries={["/story"]}>
-      <Routes>
-        <Route path="/story" element={<StoryRoute />} />
-        <Route path="/" element={<h1>Landing</h1>} />
-      </Routes>
-    </MemoryRouter>,
-  );
+/** Mirrors a host's shell: the story itself knows nothing about sign-in. */
+function renderStory({
+  ready = true,
+  admitted = true,
+  responses = {},
+}: {
+  ready?: boolean;
+  admitted?: boolean;
+  responses?: Record<string, Record<string, string>>;
+} = {}) {
+  const shell: StoryShell = {
+    ready,
+    admitted,
+    responses,
+    saveFurthest: mocks.saveFurthest,
+    exit: mocks.exit,
+    exitLabel: "Home",
+  };
+  return render(<Story shell={shell} />);
 }
 
 /** jsdom has no media stack: drive the container's <audio> handlers by hand. */
@@ -56,12 +51,6 @@ describe("Story route", () => {
     vi.clearAllMocks();
     playSpy = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
     pauseSpy = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
-    mocks.user = { name: "Alex Chan", email: "alex@school.edu.hk", subject_area: "Engineering" };
-    mocks.ready = true;
-    mocks.responses = {};
-    // reach() does saveResponse(...).catch(() => {}), so the mock must return
-    // a promise, not undefined, or the .catch throws a TypeError.
-    mocks.saveResponse.mockResolvedValue(undefined);
   });
   afterEach(() => {
     playSpy.mockRestore();
@@ -71,16 +60,26 @@ describe("Story route", () => {
   // vitest runs without globals, so RTL's auto-cleanup never registers
   afterEach(cleanup);
 
-  it("sends an unauthenticated trainee back to the landing page", () => {
-    mocks.user = null as never;
-    renderStory();
-    expect(screen.getByRole("heading", { name: "Landing" })).toBeInTheDocument();
+  it("shows a loading state while the host is still resolving", () => {
+    renderStory({ ready: false });
+    expect(screen.getByRole("status", { name: /loading/i })).toBeInTheDocument();
   });
 
-  it("does not render the story while the session is still loading", () => {
-    mocks.ready = false;
-    renderStory();
+  it("renders the Begin gate once the host is ready", () => {
+    const view = renderStory({ ready: false });
     expect(screen.getByRole("status", { name: /loading/i })).toBeInTheDocument();
+
+    view.rerender(
+      <Story
+        shell={{ ...ADMITTED, responses: {}, saveFurthest: mocks.saveFurthest, exit: mocks.exit }}
+      />,
+    );
+    expect(screen.getByRole("button", { name: /begin/i })).toBeInTheDocument();
+  });
+
+  it("leaves when the host does not admit the viewer", () => {
+    renderStory({ admitted: false });
+    expect(mocks.exit).toHaveBeenCalled();
   });
 
   it("shows the Begin gate first and starts at scene 1 after Begin", async () => {
@@ -90,13 +89,12 @@ describe("Story route", () => {
     const begin = screen.getByRole("button", { name: /begin/i });
     await user.click(begin);
 
-    expect(screen.getByRole("img", { name: "The Big Question" })).toBeInTheDocument();
-    expect(screen.getByText("Nothing on the wall yet.")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "A Question With a Catch" })).toBeInTheDocument();
+    expect(screen.getByText("Nothing on the board yet.")).toBeInTheDocument();
   });
 
   it("offers Continue from the saved scene and Start from the beginning", () => {
-    mocks.responses = { "0": { story_furthest: "4" } };
-    renderStory();
+    renderStory({ responses: { "0": { story_furthest: "4" } } });
     expect(screen.getByRole("button", { name: /continue from scene 4/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /start from the beginning/i })).toBeInTheDocument();
   });
@@ -107,16 +105,16 @@ describe("Story route", () => {
     await user.click(screen.getByRole("button", { name: /begin/i }));
 
     advanceAudioToEnd();
-    expect(await screen.findByRole("img", { name: "Rules for Asking" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Question Formulation" })).toBeInTheDocument();
   });
 
-  it("persists the furthest scene reached through saveResponse", async () => {
+  it("saves the furthest scene reached through the host's saveFurthest", async () => {
     const user = userEvent.setup();
     renderStory();
     await user.click(screen.getByRole("button", { name: /begin/i }));
     advanceAudioToEnd();
 
-    expect(mocks.saveResponse).toHaveBeenCalledWith(0, "story_furthest", "2");
+    expect(mocks.saveFurthest).toHaveBeenCalledWith("2");
   });
 
   it("blocks a locked stage and explains why", async () => {
@@ -127,19 +125,18 @@ describe("Story route", () => {
     await user.click(screen.getByRole("button", { name: /gather/i }));
     expect(screen.getByText(/watch to here first/i)).toBeInTheDocument();
     expect(screen.getByText(/gather unlocks/i)).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "The Big Question" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "A Question With a Catch" })).toBeInTheDocument();
   });
 
   it("jumps to a stage's opening scene when its node is clicked", async () => {
-    mocks.responses = { "0": { story_furthest: "5" } };
     const user = userEvent.setup();
-    renderStory();
+    renderStory({ responses: { "0": { story_furthest: "5" } } });
     await user.click(screen.getByRole("button", { name: /start from the beginning/i }));
 
     // QFT now opens at scene 2.
     await user.click(screen.getByRole("button", { name: /^QFT/i }));
     expect(
-      await screen.findByRole("img", { name: "Rules for Asking" }),
+      await screen.findByRole("img", { name: "Question Formulation" }),
     ).toBeInTheDocument();
   });
 
@@ -196,16 +193,15 @@ describe("Story route", () => {
   it("moves forward and back with the arrow keys without scrolling", async () => {
     // furthest 2 makes scene 2 unlocked; "Start from the beginning" puts the
     // viewer on scene 1, so ArrowRight may legally advance to it.
-    mocks.responses = { "0": { story_furthest: "2" } };
     const user = userEvent.setup();
-    renderStory();
+    renderStory({ responses: { "0": { story_furthest: "2" } } });
     await user.click(screen.getByRole("button", { name: /start from the beginning/i }));
 
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(await screen.findByRole("img", { name: "Rules for Asking" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Question Formulation" })).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: "ArrowLeft" });
-    expect(await screen.findByRole("img", { name: "The Big Question" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "A Question With a Catch" })).toBeInTheDocument();
   });
 
   it("toggles pause and play with the space bar", async () => {
@@ -230,46 +226,43 @@ describe("Story route", () => {
     fireEvent.keyDown(window, { key: "m", metaKey: true });
     fireEvent.keyDown(window, { key: "c", altKey: true });
 
-    expect(screen.queryByText(/captions/i)).not.toBeInTheDocument();
+    // Captions start on, so a fired "C" would have flipped the label to "Show".
+    expect(screen.getByRole("button", { name: /hide captions/i })).toBeInTheDocument();
   });
 
-  it("exits to the landing page on Escape", async () => {
+  it("asks the host to leave on Escape", async () => {
     const user = userEvent.setup();
     renderStory();
     await user.click(screen.getByRole("button", { name: /begin/i }));
 
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.getByRole("heading", { name: "Landing" })).toBeInTheDocument();
+    expect(mocks.exit).toHaveBeenCalled();
   });
 
   it("shows the end card once the final scene finishes", async () => {
-    mocks.responses = { "0": { story_furthest: "15" } };
     const user = userEvent.setup();
-    renderStory();
+    renderStory({ responses: { "0": { story_furthest: "10" } } });
 
-    await user.click(screen.getByRole("button", { name: /continue from scene 15/i }));
+    await user.click(screen.getByRole("button", { name: /continue from scene 10/i }));
     advanceAudioToEnd();
 
     expect(screen.getByRole("region", { name: /story end/i })).toBeInTheDocument();
   });
 
-  it("keeps the furthest scene monotonic and swallows a failed save", async () => {
-    // Once-only: earlier beforeEach sets a resolving default, and a sticky
-    // rejection would otherwise leak into any later test's save path.
-    mocks.saveResponse.mockRejectedValueOnce(new Error("offline"));
-    mocks.responses = { "0": { story_furthest: "4" } };
+  it("keeps the furthest scene monotonic", async () => {
     const user = userEvent.setup();
-    renderStory();
+    renderStory({ responses: { "0": { story_furthest: "4" } } });
 
     // Continue from the saved scene 4: ending it only ever saves 5, never lower.
     await user.click(screen.getByRole("button", { name: /continue from scene 4/i }));
     advanceAudioToEnd();
-    expect(mocks.saveResponse).toHaveBeenCalledWith(0, "story_furthest", "5");
+    expect(mocks.saveFurthest).toHaveBeenCalledWith("5");
 
-    // Going back to scene 2 must not demote the saved furthest.
+    // Going back to scene 3 and finishing it must not save a lower furthest.
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     advanceAudioToEnd();
-    expect(mocks.saveResponse).not.toHaveBeenCalledWith(0, "story_furthest", "3");
+    expect(mocks.saveFurthest).not.toHaveBeenCalledWith("4");
+    expect(mocks.saveFurthest).toHaveBeenCalledTimes(1);
   });
 });

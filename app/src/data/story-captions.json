@@ -1,0 +1,376 @@
+{
+ "1": [
+  {
+   "start": 0.4,
+   "end": 4.2,
+   "speaker": "",
+   "text": "Tom had one rule for class projects: get to the answer fast."
+  },
+  {
+   "start": 4.5,
+   "end": 9.62,
+   "speaker": "",
+   "text": "When Dr. Reyes put a single slide on the screen, he had his answer before she finished talking."
+  },
+  {
+   "start": 9.92,
+   "end": 13.82,
+   "speaker": "",
+   "text": "The slide showed a sunny beach, kids in the surf, and a half-hidden sign."
+  },
+  {
+   "start": 14.32,
+   "end": 19.06,
+   "speaker": "Dr. Reyes",
+   "text": "“How might we design a sign that helps a parent decide whether a child should swim here?”"
+  },
+  {
+   "start": 19.36,
+   "end": 25.2,
+   "speaker": "Dr. Reyes",
+   "text": "“Picture a younger brother, twelve years old, an okay swimmer, not a great one. Would you let him swim there?”"
+  },
+  {
+   "start": 25.7,
+   "end": 27.03,
+   "speaker": "",
+   "text": "Tom said it out loud:"
+  },
+  {
+   "start": 27.53,
+   "end": 30.17,
+   "speaker": "Tom",
+   "text": "“Yes. It's a beach. People swim at beaches.”"
+  },
+  {
+   "start": 30.67,
+   "end": 40.29,
+   "speaker": "",
+   "text": "In his mind, he is already drafting a sign that clearly indicates whether it is safe to swim at the beach; all he needs is to gather and fill it with convincing data."
+  }
+ ],
+ "2": [
+  {
+   "start": 0.4,
+   "end": 2.87,
+   "speaker": "",
+   "text": "Then came the Question Formulation Technique."
+  },
+  {
+   "start": 3.17,
+   "end": 10.56,
+   "speaker": "",
+   "text": "Dr. Reyes placed the students in groups, gave them a statement “Silver Beach · Water Quality: Good”, in green, no date,"
+  },
+  {
+   "start": 10.86,
+   "end": 14.33,
+   "speaker": "",
+   "text": "and asked them to write down any questions that came to mind."
+  },
+  {
+   "start": 14.63,
+   "end": 20.69,
+   "speaker": "",
+   "text": "After the activity, students produced and prioritised three questions to continue with their inquiry."
+  },
+  {
+   "start": 20.99,
+   "end": 24.47,
+   "speaker": "",
+   "text": "They pinned the three questions around the big question on the wall."
+  },
+  {
+   "start": 24.97,
+   "end": 26.23,
+   "speaker": "Felix",
+   "text": "“Can we use AI?”"
+  },
+  {
+   "start": 26.73,
+   "end": 29.74,
+   "speaker": "Dr. Reyes",
+   "text": "“Use whatever you like. I'll ask you about it in week six.”"
+  }
+ ],
+ "3": [
+  {
+   "start": 0.4,
+   "end": 1.96,
+   "speaker": "",
+   "text": "The team split the questions."
+  },
+  {
+   "start": 2.26,
+   "end": 8.98,
+   "speaker": "",
+   "text": "They used AI to point them to the beach's monitoring plan, a 90-page document buried on the county website."
+  },
+  {
+   "start": 9.28,
+   "end": 14.27,
+   "speaker": "",
+   "text": "Felix pasted it in and got a neat one-page summary. Nobody thought much about it."
+  }
+ ],
+ "4": [
+  {
+   "start": 0.4,
+   "end": 3.6,
+   "speaker": "",
+   "text": "That night, Tom typed the driving question into the chatbot."
+  },
+  {
+   "start": 3.9,
+   "end": 9.89,
+   "speaker": "",
+   "text": "The chatbot proposed a signage with coloured indications for the bacteria level for the previous date."
+  },
+  {
+   "start": 10.19,
+   "end": 14.76,
+   "speaker": "",
+   "text": "It took eleven seconds. Tom felt done, and for about a day he sort of was."
+  }
+ ],
+ "5": [
+  {
+   "start": 0.4,
+   "end": 2.23,
+   "speaker": "",
+   "text": "The problems came up by accident."
+  },
+  {
+   "start": 2.53,
+   "end": 10.6,
+   "speaker": "",
+   "text": "Tom asked what “clean” means in two different chats and got 104 and 35, two different ratings of bacteria level."
+  },
+  {
+   "start": 10.9,
+   "end": 12.86,
+   "speaker": "",
+   "text": "That annoyed him enough to find out why."
+  },
+  {
+   "start": 13.16,
+   "end": 17.26,
+   "speaker": "",
+   "text": "The number 35 is the target for the running average of many tests."
+  },
+  {
+   "start": 17.56,
+   "end": 20.42,
+   "speaker": "",
+   "text": "The number 104 is from a single sample."
+  },
+  {
+   "start": 20.72,
+   "end": 24.98,
+   "speaker": "",
+   "text": "The AI had been right about both numbers and wrong about which one mattered."
+  },
+  {
+   "start": 25.28,
+   "end": 27.99,
+   "speaker": "",
+   "text": "He also found the latest result: 61."
+  },
+  {
+   "start": 28.49,
+   "end": 30.31,
+   "speaker": "Tom",
+   "text": "“So it's one number from one spot.”"
+  }
+ ],
+ "6": [
+  {
+   "start": 0.4,
+   "end": 3.11,
+   "speaker": "",
+   "text": "Priya and Felix encountered similar problems."
+  },
+  {
+   "start": 3.41,
+   "end": 6.65,
+   "speaker": "",
+   "text": "Priya found that flags only work where lifeguards are working."
+  },
+  {
+   "start": 7.15,
+   "end": 11.27,
+   "speaker": "Priya",
+   "text": "“An empty flagpole doesn't mean all clear. It means nobody is watching.”"
+  },
+  {
+   "start": 11.77,
+   "end": 16.68,
+   "speaker": "",
+   "text": "Felix opened the full document only because he wanted a page number for his timeline."
+  },
+  {
+   "start": 16.98,
+   "end": 19.09,
+   "speaker": "",
+   "text": "That's when he saw what the summary had skipped:"
+  },
+  {
+   "start": 19.39,
+   "end": 24.06,
+   "speaker": "",
+   "text": "Samples were collected on Mondays and took about a day to test (page 41)."
+  },
+  {
+   "start": 24.36,
+   "end": 28.07,
+   "speaker": "",
+   "text": "By Saturday, the newest result on the page would be five days old."
+  }
+ ],
+ "7": [
+  {
+   "start": 0.4,
+   "end": 4.79,
+   "speaker": "",
+   "text": "They kept a messy shared list of what they'd found and where. Nobody cleaned it up."
+  },
+  {
+   "start": 5.09,
+   "end": 10.96,
+   "speaker": "",
+   "text": "In week four they drafted a first sign. It had the beach's “Good” in green, and some other information."
+  },
+  {
+   "start": 11.26,
+   "end": 13.86,
+   "speaker": "",
+   "text": "Felix stared at it for a while, then pointed."
+  },
+  {
+   "start": 14.36,
+   "end": 18.89,
+   "speaker": "Felix",
+   "text": "“We've still got Good in green at the top. People will read the green and nothing else.”"
+  }
+ ],
+ "8": [
+  {
+   "start": 0.4,
+   "end": 4.99,
+   "speaker": "",
+   "text": "Dr. Reyes had read their question log twice and marked three lines in pencil."
+  },
+  {
+   "start": 5.29,
+   "end": 10.15,
+   "speaker": "",
+   "text": "She wasn't there to judge the sign. She was there to write down what each of them could now do."
+  },
+  {
+   "start": 10.65,
+   "end": 13.3,
+   "speaker": "Dr. Reyes",
+   "text": "“Priya. You mentioned drowning. Can you clarify?”"
+  },
+  {
+   "start": 13.8,
+   "end": 20.41,
+   "speaker": "Priya",
+   "text": "“Bacteria is only half of it. The rating tells you whether the water might make you sick, not whether you could drown in it.”"
+  },
+  {
+   "start": 20.71,
+   "end": 26.81,
+   "speaker": "Priya",
+   "text": "“Flags only go up where lifeguards are working, so on a weekday at the west end, nobody is watching at all.”"
+  },
+  {
+   "start": 27.11,
+   "end": 34.98,
+   "speaker": "Priya",
+   "text": "“That's why I'm keeping the brother question open: is it safe for a twelve-year-old who's an okay swimmer? The sign can't answer that yet.”"
+  }
+ ],
+ "9": [
+  {
+   "start": 0.4,
+   "end": 5.03,
+   "speaker": "Dr. Reyes",
+   "text": "“Felix. Your timeline. Which parts came from a document, and which did you assume?”"
+  },
+  {
+   "start": 5.53,
+   "end": 7.07,
+   "speaker": "",
+   "text": "Felix looked at his notes."
+  },
+  {
+   "start": 7.57,
+   "end": 13.45,
+   "speaker": "Felix",
+   "text": "“The Friday storm is an example I made up. 'Saturday crowd' is an assumption. I'll go and count.”"
+  },
+  {
+   "start": 13.95,
+   "end": 18.11,
+   "speaker": "",
+   "text": "He pinned Q13: Are Saturdays actually crowded at the west end?"
+  }
+ ],
+ "10": [
+  {
+   "start": 0.4,
+   "end": 2.3,
+   "speaker": "",
+   "text": "Dr. Reyes closed the notebook."
+  },
+  {
+   "start": 2.8,
+   "end": 5.38,
+   "speaker": "Dr. Reyes",
+   "text": "“I'm not going to say whether the sign is a good idea.”"
+  },
+  {
+   "start": 5.68,
+   "end": 11.27,
+   "speaker": "Dr. Reyes",
+   "text": "“You haven't earned an answer to that yet, and you told me so yourselves. That's the best thing you said today.”"
+  },
+  {
+   "start": 11.77,
+   "end": 12.92,
+   "speaker": "",
+   "text": "She looked at Tom."
+  },
+  {
+   "start": 13.42,
+   "end": 15.13,
+   "speaker": "Dr. Reyes",
+   "text": "“Would you let your brother swim there?”"
+  },
+  {
+   "start": 15.63,
+   "end": 16.78,
+   "speaker": "",
+   "text": "Tom took a moment."
+  },
+  {
+   "start": 17.28,
+   "end": 22.83,
+   "speaker": "Tom",
+   "text": "“Not yet. Not within 48 hours of a storm, not at the west end until someone tests it,”"
+  },
+  {
+   "start": 23.13,
+   "end": 27.67,
+   "speaker": "Tom",
+   "text": "“and not on a weekday when no lifeguard is there. Ask me again when we have the data.”"
+  },
+  {
+   "start": 28.17,
+   "end": 32.07,
+   "speaker": "",
+   "text": "The big question on the wall hadn't changed. Everything around it had."
+  }
+ ]
+}

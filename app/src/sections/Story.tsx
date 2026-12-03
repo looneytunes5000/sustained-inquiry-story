@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import { useSession } from "../session";
 import {
-  BIG_QUESTION,
+  DRIVING_QUESTION,
   STORY_SCENES,
   type SceneId,
   type StageDef,
@@ -25,12 +23,11 @@ import StoryEndCard from "../components/story/StoryEndCard";
 import { useStoryAudio } from "../components/story/useStoryAudio";
 
 const ease = { duration: 0.25, ease: "easeOut" as const };
-const STORY_FIELD = "story_furthest";
 
 /**
- * /story — full-screen visual story. Deliberately outside AppShell: no app nav
- * during playback. Requires an entered session so furthest-scene persists
- * server-side; deep links without one bounce to the landing page.
+ * /story — full-screen visual story. Deliberately outside the landing chrome:
+ * no site nav during playback. Progress is kept by the host (browser-local in
+ * both builds), so coming back offers resume or restart.
  *
  * Phase machine: begin (gesture gate) → playing → ended (end card). The hook
  * never calls play() itself — the Begin click is the user gesture, and every
@@ -39,36 +36,13 @@ const STORY_FIELD = "story_furthest";
 export interface StoryShell {
   /* Whether the host is still resolving who the viewer is. */
   ready: boolean;
-  /* False sends the viewer away (the app's session gate); the standalone
-   * build has no gate and always reports true. */
+  /* False sends the viewer away; both current hosts have no gate. */
   admitted: boolean;
   responses: Record<string, Record<string, string>>;
   saveFurthest: (value: string) => void;
   exit: () => void;
   /* Rendered instead of the Begin gate's own intro copy, if the host has one. */
   exitLabel?: string;
-}
-
-/** The app's binding: session-backed progress, and "/" as the exit. */
-export function useAppStoryShell(): StoryShell {
-  const { ready, user, responses, saveResponse } = useSession();
-  const navigate = useNavigate();
-
-  // Stable identities: the screen keys effects on these, so a fresh function
-  // every render would re-bind the keyboard listener on each paint.
-  const saveFurthest = useCallback(
-    (value: string) => {
-      // Best-effort: session state stays correct even if the PUT fails.
-      saveResponse(0, STORY_FIELD, value).catch(() => {});
-    },
-    [saveResponse],
-  );
-  const exit = useCallback(() => navigate("/"), [navigate]);
-
-  return useMemo(
-    () => ({ ready, admitted: !!user, responses, saveFurthest, exit, exitLabel: "Back" }),
-    [ready, user, responses, saveFurthest, exit],
-  );
 }
 
 /**
@@ -84,7 +58,7 @@ export default function Story({ shell }: { shell: StoryShell }) {
   const [furthest, setFurthest] = useState<SceneId>(savedFurthest);
   const [phase, setPhase] = useState<"begin" | "playing" | "ended">("begin");
   const [scene, setScene] = useState<SceneId>(savedFurthest);
-  const [captions, setCaptions] = useState(false);
+  const [captions, setCaptions] = useState(true);
   const [lockedStage, setLockedStage] = useState<StageDef | null>(null);
 
   const sceneDef = STORY_SCENES[scene - 1];
@@ -197,6 +171,13 @@ export default function Story({ shell }: { shell: StoryShell }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, scene, stepTo, audio.playing, audio.play, audio.pause, audio.toggleMute, exit]);
 
+  // The app's shell redirects itself when unadmitted; this is a belt-and-
+  // braces guard for any other host. Navigation belongs in an effect — calling
+  // it during render makes React Router warn and can drop the update.
+  useEffect(() => {
+    if (ready && !admitted) exit();
+  }, [ready, admitted, exit]);
+
   if (!ready) {
     return (
       <main className="grid min-h-screen place-items-center bg-cream">
@@ -208,12 +189,6 @@ export default function Story({ shell }: { shell: StoryShell }) {
       </main>
     );
   }
-  // The app's shell redirects itself when unadmitted; this is a belt-and-
-  // braces guard for any other host. Navigation belongs in an effect — calling
-  // it during render makes React Router warn and can drop the update.
-  useEffect(() => {
-    if (ready && !admitted) exit();
-  }, [ready, admitted, exit]);
 
   if (!admitted) return null;
 
@@ -270,14 +245,14 @@ export default function Story({ shell }: { shell: StoryShell }) {
             <div className="mt-5 grid gap-x-5 gap-y-4 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
               <div className="min-w-0">
                 <section
-                  aria-label="Big Question"
+                  aria-label="Driving Question"
                   className="mb-3 rounded-lg border-l-4 border-marker bg-cream-deep/70 px-4 py-3"
                 >
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-orange-deep">
-                    Big Question
+                    Driving Question
                   </p>
                   <p className="mt-1 font-display text-[15px] leading-snug text-ink sm:text-base">
-                    {BIG_QUESTION}
+                    {DRIVING_QUESTION}
                   </p>
                   <p className="mt-1 text-[12px] text-ink-soft">
                     Would you let your brother swim there?
@@ -295,6 +270,7 @@ export default function Story({ shell }: { shell: StoryShell }) {
                     <StoryStage
                       scene={sceneDef}
                       captions={captions}
+                      elapsed={audio.elapsed}
                       showError={audio.error}
                       showAlt={showAlt}
                       onRetry={audio.retry}

@@ -11,7 +11,7 @@ function renderRail(overrides: Partial<Parameters<typeof StoryTimeline>[0]> = {}
   render(
     <StoryTimeline
       current="QFT"
-      furthest={3}
+      furthest={2}
       onSelect={onSelect}
       onLockedSelect={onLockedSelect}
       {...overrides}
@@ -62,14 +62,33 @@ describe("StoryTimeline (four-stage rail)", () => {
     expect(gather).toBeVisible();
   });
 
-  it("keeps the last stage locked until scene 10 is reached", async () => {
+  it("unlocks Gather once scene 3 is reached", () => {
+    renderRail({ furthest: 3 });
+    expect(screen.getByRole("button", { name: /Gather/ })).not.toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
+
+  it("keeps the last stage locked until scene 8 is reached", async () => {
     const user = userEvent.setup();
-    const { onSelect, onLockedSelect } = renderRail({ furthest: 9 });
+    const { onSelect, onLockedSelect } = renderRail({ furthest: 7 });
     const critique = screen.getByRole("button", { name: /Critique & Revision/ });
     expect(critique).toHaveAttribute("aria-disabled", "true");
 
     await user.click(critique);
     expect(onLockedSelect).toHaveBeenCalled();
     expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("unlocks the last stage at scene 8", async () => {
+    const user = userEvent.setup();
+    const { onSelect } = renderRail({ furthest: 8 });
+    const critique = screen.getByRole("button", { name: /Critique & Revision/ });
+    expect(critique).not.toHaveAttribute("aria-disabled", "true");
+    await user.click(critique);
+    expect(onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "Critique & Revision" }),
+    );
   });
 });

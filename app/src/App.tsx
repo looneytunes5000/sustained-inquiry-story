@@ -1,41 +1,62 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { SessionProvider } from "./session";
-import AppShell from "./components/AppShell";
-import { Phase2Card } from "./components/Phase2Card";
+import { useCallback, useMemo, useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useNavigate, useSearchParams } from "react-router-dom";
 import Landing from "./sections/Landing";
-import Video from "./sections/Video";
-import Cycle from "./sections/Cycle";
-import Quiz from "./sections/Quiz";
-import Module from "./sections/Module";
-import Done from "./sections/Done";
-import Story, { useAppStoryShell } from "./sections/Story";
-import Admin from "./admin/Admin";
+import QFT from "./sections/QFT";
+import Sift from "./sections/Sift";
+import Story, { type StoryShell } from "./sections/Story";
 
-/** Route wrapper: binds the shared Story screen to the app's session. */
+const STORY_KEY = "pbl:story_progress";
+
+/** /story — no sign-in: progress lives in localStorage, exit returns to "/". */
 function StoryRoute() {
-  return <Story shell={useAppStoryShell()} />;
+  const navigate = useNavigate();
+  const [responses, setResponses] = useState<Record<string, Record<string, string>>>(() => {
+    try {
+      const raw = localStorage.getItem(STORY_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, Record<string, string>>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const saveFurthest = useCallback((value: string) => {
+    setResponses((prev) => {
+      const next = { ...prev, "0": { ...prev["0"], story_furthest: value } };
+      try {
+        localStorage.setItem(STORY_KEY, JSON.stringify(next));
+      } catch {
+        // Private mode or a full quota: the story still works in memory.
+      }
+      return next;
+    });
+  }, []);
+
+  const exit = useCallback(() => navigate("/"), [navigate]);
+
+  const shell = useMemo<StoryShell>(
+    () => ({ ready: true, admitted: true, responses, saveFurthest, exit, exitLabel: "Home" }),
+    [responses, saveFurthest, exit],
+  );
+
+  return <Story shell={shell} />;
+}
+
+/** /sift — forwards the ?mission= deep link to the simulator iframe. */
+function SiftRoute() {
+  const [params] = useSearchParams();
+  return <Sift mission={params.get("mission") === "beach" ? "beach" : undefined} />;
 }
 
 export default function App() {
   return (
-    <SessionProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/story" element={<StoryRoute />} />
-          <Route element={<AppShell />}>
-            <Route path="/section/1" element={<Video />} />
-            <Route path="/section/2" element={<Cycle />} />
-            <Route path="/section/3" element={<Phase2Card id={3} />} />
-            <Route path="/section/4" element={<Quiz />} />
-            <Route path="/section/5" element={<Phase2Card id={5} />} />
-            <Route path="/section/6" element={<Module />} />
-            <Route path="/done" element={<Done />} />
-          </Route>
-          <Route path="/admin" element={<Admin />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </SessionProvider>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/story" element={<StoryRoute />} />
+        <Route path="/qft" element={<QFT />} />
+        <Route path="/sift" element={<SiftRoute />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
