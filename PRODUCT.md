@@ -2,10 +2,10 @@
 # Product
 
 ## Platform
-Web. Static site on GitHub Pages (`/sustained-inquiry-story/`), plus a PHP-backed pre-work app.
+Web. Static site, served from the committed `site/` build at `clt.vtc.edu.hk/aiapplication/PBL_facilitation_series_w3/sustained_inquiry/`.
 
 ## Stack
-React 19 + Vite 6 + TypeScript + Tailwind v4 (`app/`, `standalone/`); PHP API (`api/`); one self-contained HTML simulator (`sift.html`).
+React 19 + Vite 6 + TypeScript + Tailwind v4 (`app/`, `standalone/`); one self-contained HTML simulator (`sift.html`).
 
 ## Users
 VTC teaching staff attending the CLT PBL facilitation workshop (Week 3). Laptop in a workshop room or at a desk, sometimes a phone. Bilingual Hong Kong educators, not designers.

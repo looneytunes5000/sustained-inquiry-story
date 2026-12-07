@@ -29,7 +29,7 @@ app/         React 19 SPA (Vite + TypeScript + Tailwind v4) → app/dist
 app/public/  Runtime assets: story media (public/story/), QFT clips
              (public/qft/) + sift.html
 standalone/  Second Vite root publishing the same landing + story + QFT + SIFT
-api/         PHP 8 router (serves app/dist, byte-range media) — historical
+site/        Committed build of standalone/, ready to serve
 ```
 
 `app/public/story/` is the single media root both builds copy from. To replace a
@@ -37,8 +37,9 @@ scene image, drop the new file over the same filename there and rebuild — neve
 edit a `dist/`.
 
 `site/` is a committed copy of the standalone build for the self-hosted server,
-served at `/sustained-inquiry/`. After changing the site, run
-`cd standalone && npm run build:site` and commit `site/` again.
+served at `/aiapplication/PBL_facilitation_series_w3/sustained_inquiry/`. After
+changing the site, run `cd standalone && npm run build:site` and commit `site/`
+again.
 
 ## Local development
 
@@ -56,19 +57,20 @@ cd standalone && npm run dev   # same pages under /sustained-inquiry-story/
 cd app && npm test            # Vitest + Testing Library
 cd app && npm run build       # tsc -b && vite build → app/dist
 cd standalone && npm run build                                  # → standalone/dist
-cd standalone && npm run build:site                             # → site/, base /sustained-inquiry/
-tools/php/php.exe -S 127.0.0.1:8090 api/router.php              # one-port demo
+cd standalone && npm run build:site                             # → site/, production base
 ```
-
-Serving everything on one port: `api/router.php` serves `/api` (legacy), the
-static files under `app/dist` (including `sift.html`), and falls back to
-`app/dist/index.html` for client-side routes. Media is served with byte ranges so
-the narration can seek.
 
 ## Deploy to the VTC server
 
-Upload `app/dist/*` as the webroot. Everything is static; request the SIFT
-practice at `/sift` (or the underlying page at `/sift.html`).
+Upload the contents of `site/` to the folder served at
+`clt.vtc.edu.hk/aiapplication/PBL_facilitation_series_w3/sustained_inquiry/`.
+Everything is static — the four pages are real files (`index.html`,
+`story/index.html`, `qft/index.html`, `sift/index.html`, plus the self-contained
+`sift.html`), so only directory-index serving is required, no rewrite rules.
+
+The `--base` is baked into `build:site`, so the server path and the build must
+agree. If the folder changes, change `standalone/package.json`'s `build:site`
+and rebuild.
 
 ## Content editing
 

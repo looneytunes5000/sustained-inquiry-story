@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:site": "vite build --base /sustained-inquiry/ --outDir ../site --emptyOutDir",
+    "build:site": "vite build --base /aiapplication/PBL_facilitation_series_w3/sustained_inquiry/ --outDir ../site --emptyOutDir",
     "preview": "vite preview --port 4173"
   },
   "dependencies": {
