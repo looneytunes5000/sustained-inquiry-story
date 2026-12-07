@@ -71,7 +71,8 @@ practice at `/sift` (or the underlying page at `/sift.html`).
 |------|-------|
 | Scenes, stages, questions, driving question, captions | `app/src/data/story-manifest.ts` |
 | Scene narration + images | `app/public/story/` (`scene-01…10.mp3/.jpg`) |
-| QFT step clips + posters | `app/public/qft/` (`step-1…5.mp4/.jpg`) |
+| QFT step posters | `app/public/qft/` (`step-1…5.jpg`) |
+| QFT step clips | Panopto (`vtc.ap.panopto.com`); session ids live in `QFT.tsx` |
 | QFT page copy | `app/src/sections/QFT.tsx` |
 | SIFT simulator | `app/public/sift.html` |
 | Landing copy | `app/src/sections/Landing.tsx` |

@@ -1,4 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import QFT from "./QFT";
 
@@ -13,26 +14,30 @@ describe("QFT page", () => {
     }
   });
 
-  it("gives every step its own clip with a poster", () => {
+  it("gives every step a poster card that stands in for the clip", () => {
     const { container } = render(<QFT />);
-    const videos = Array.from(container.querySelectorAll("video"));
-    expect(videos).toHaveLength(5);
-    for (const video of videos) {
-      expect(video.getAttribute("poster")).toMatch(/\/qft\/step-\d-.+\.jpg$/);
-      expect(video.getAttribute("controls")).not.toBeNull();
+    const triggers = Array.from(container.querySelectorAll('button[aria-label^="Play video:"]'));
+    expect(triggers).toHaveLength(5);
+    for (const trigger of triggers) {
+      expect(trigger.querySelector("img")?.getAttribute("src")).toMatch(/\/qft\/step-\d-.+\.jpg$/);
     }
   });
 
-  it("captions every clip and ships the caption file as default", () => {
-    const { container } = render(<QFT />);
-    const videos = Array.from(container.querySelectorAll("video"));
-    expect(videos).toHaveLength(5);
-    for (const video of videos) {
-      const track = video.querySelector("track[kind='captions']");
-      expect(track).not.toBeNull();
-      expect(track?.getAttribute("src")).toMatch(/\/qft\/step-\d-.+\.vtt$/);
-      expect(track?.hasAttribute("default")).toBe(true);
-    }
+  it("opens the step's clip from Panopto and closes on Escape", async () => {
+    const user = userEvent.setup();
+    render(<QFT />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Play video: Design the QFocus" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Video: Design the QFocus" });
+    const frame = dialog.querySelector("iframe");
+    expect(frame?.getAttribute("src")).toMatch(
+      /^https:\/\/vtc\.ap\.panopto\.com\/Panopto\/Pages\/Embed\.aspx\?id=4c113573-5cd1-43b7-bd9f-b5190032e89d/,
+    );
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("links every step reference to a real in-page target", () => {

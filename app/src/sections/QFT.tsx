@@ -7,15 +7,20 @@
  * standalone/src/qft.tsx).
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Play, X } from "lucide-react";
 import { assetUrl } from "../data/asset";
 
+/** The five clips live on Panopto, not in the repo: 25 MB of mp4 would be the
+ * whole weight of the site. Each step carries its session id; the poster still
+ * ships locally so the page has something to show before anyone presses play. */
+const PANOPTO = "https://vtc.ap.panopto.com/Panopto/Pages";
+
 const STEPS = [
-  { number: "1", slug: "step-1-qfocus", title: "Design the QFocus", duration: "1 min 15 s" },
-  { number: "2", slug: "step-2-produce", title: "Produce questions", duration: "1 min 53 s" },
-  { number: "3", slug: "step-3-improve", title: "Improve questions", duration: "1 min 16 s" },
-  { number: "4", slug: "step-4-prioritise", title: "Prioritise questions", duration: "1 min 25 s" },
-  { number: "5", slug: "step-5-report-reflect", title: "Report and reflect", duration: "1 min 22 s" },
+  { number: "1", slug: "step-1-qfocus", title: "Design the QFocus", duration: "1 min 15 s", panopto: "4c113573-5cd1-43b7-bd9f-b5190032e89d" },
+  { number: "2", slug: "step-2-produce", title: "Produce questions", duration: "1 min 53 s", panopto: "3b3b1c37-3650-4e12-80b1-b5190046443b" },
+  { number: "3", slug: "step-3-improve", title: "Improve questions", duration: "1 min 16 s", panopto: "988fb6ce-0357-4ef1-8a3a-b519004643c5" },
+  { number: "4", slug: "step-4-prioritise", title: "Prioritise questions", duration: "1 min 25 s", panopto: "248e01d8-9ee5-4a35-b0fe-b519004643fb" },
+  { number: "5", slug: "step-5-report-reflect", title: "Report and reflect", duration: "1 min 22 s", panopto: "878b533d-bee6-4e5d-89c1-b519004644dd" },
 ] as const;
 
 /** Slide 7: the same topic, six QFocuses, and what each one gives and costs. */
@@ -72,6 +77,107 @@ function Tip({ children }: { children: ReactNode }) {
   );
 }
 
+/** The step's clip. The reels are 9:16, but Panopto's player only lays out
+ * properly at 16:9 — in a portrait frame it renders a postage stamp over a
+ * black void — so the card stays portrait and the film opens over the page. */
+function StepClip({ step }: { step: (typeof STEPS)[number] }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const overflow = document.body.style.overflow;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    closeButton.current?.focus();
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+      trigger.current?.focus();
+    };
+  }, [open]);
+
+  return (
+    <figure className="min-[900px]:sticky min-[900px]:top-20">
+      <button
+        ref={trigger}
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={`Play video: ${step.title}`}
+        className="group relative mx-auto block w-full max-w-[21rem] overflow-hidden rounded-xl bg-ink shadow-[0_18px_40px_-18px_rgba(35,36,43,0.45)] min-[900px]:max-w-[15rem] lg:max-w-[21rem]"
+      >
+        <img
+          src={assetUrl(`/qft/${step.slug}.jpg`)}
+          alt=""
+          aria-hidden="true"
+          className="aspect-[9/16] w-full object-cover"
+        />
+        <span className="absolute inset-0 grid place-items-center bg-ink/30 transition group-hover:bg-ink/20">
+          <span className="grid h-16 w-16 place-items-center rounded-full bg-white/95 text-ink shadow-lg transition group-hover:scale-105">
+            <Play size={26} className="ml-1" fill="currentColor" aria-hidden="true" />
+          </span>
+        </span>
+      </button>
+
+      <figcaption className="mx-auto mt-2 max-w-[21rem] text-sm text-ink-soft">
+        Step {step.number} · {step.title} — {step.duration}
+      </figcaption>
+
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Video: ${step.title}`}
+          className="fixed inset-0 z-50 grid place-items-center bg-ink/85 p-4"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setOpen(false);
+          }}
+        >
+          <div className="w-full max-w-4xl">
+            <div className="mb-3 flex items-center justify-between gap-4 text-white">
+              <p className="font-display text-base font-semibold">
+                Step {step.number} · {step.title}
+              </p>
+              <div className="flex items-center gap-4">
+                <a
+                  href={`${PANOPTO}/Viewer.aspx?id=${step.panopto}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sm text-white/80 underline underline-offset-4 hover:text-white"
+                >
+                  Open in Panopto
+                </a>
+                <button
+                  ref={closeButton}
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close video"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+            <div className="aspect-video overflow-hidden rounded-xl bg-black">
+              <iframe
+                src={`${PANOPTO}/Embed.aspx?id=${step.panopto}&autoplay=true&offerviewer=true&showtitle=false&showbrand=false&captions=true`}
+                title={`Video: ${step.title}`}
+                className="h-full w-full"
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </figure>
+  );
+}
+
 /** The five steps again, one line each, so a facilitator can take the page to class. */
 const RECAP = [
   { number: "1", title: "Design the QFocus", cue: "State a focus; do not ask a question. Check it against the four criteria." },
@@ -114,29 +220,7 @@ function StepSection({ step, children }: { step: (typeof STEPS)[number]; childre
           <div className="mt-8 grid gap-8 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] min-[900px]:items-start min-[900px]:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:gap-14">
             <div className="max-w-[62ch] text-base leading-relaxed text-ink">{children}</div>
 
-            <figure className="min-[900px]:sticky min-[900px]:top-20">
-              <video
-                className="mx-auto aspect-[9/16] w-full max-w-[21rem] rounded-xl bg-ink shadow-[0_18px_40px_-18px_rgba(35,36,43,0.45)] min-[900px]:max-w-[15rem] lg:max-w-[21rem]"
-                controls
-                preload="metadata"
-                playsInline
-                aria-label={`Video: ${step.title}`}
-                poster={assetUrl(`/qft/${step.slug}.jpg`)}
-              >
-                <source src={assetUrl(`/qft/${step.slug}.mp4`)} type="video/mp4" />
-                <track
-                  kind="captions"
-                  src={assetUrl(`/qft/${step.slug}.vtt`)}
-                  srcLang="en"
-                  label="English"
-                  default
-                />
-                Your browser cannot play this video.
-              </video>
-              <figcaption className="mx-auto mt-2 max-w-[21rem] text-sm text-ink-soft">
-                Step {step.number} · {step.title} — {step.duration}
-              </figcaption>
-            </figure>
+            <StepClip step={step} />
           </div>
         </div>
       </div>
