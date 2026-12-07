@@ -105,7 +105,7 @@ function StepClip({ step }: { step: (typeof STEPS)[number] }) {
         <div className={CARD}>
           <div className="relative aspect-[9/16] overflow-hidden rounded-xl bg-ink shadow-[0_18px_40px_-18px_rgba(35,36,43,0.45)]">
             <iframe
-              src={`${PANOPTO}/Embed.aspx?id=${step.panopto}&autoplay=true&offerviewer=true&showtitle=false&showbrand=false&captions=true`}
+              src={`${PANOPTO}/Embed.aspx?id=${step.panopto}&autoplay=true&start=0&interactivity=none&offerviewer=true&showtitle=false&showbrand=false&captions=true`}
               title={`Video: ${step.title}`}
               className="absolute left-1/2 top-1/2 h-full w-[316.1%] -translate-x-1/2 -translate-y-1/2"
               allow="autoplay; fullscreen; picture-in-picture"
