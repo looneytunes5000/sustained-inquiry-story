@@ -6,7 +6,7 @@
 <title>SIFT Search Simulator — PBL Facilitation Series</title>
 <meta name="description" content="Practise the SIFT fact-checking moves on simulated searches about GPT-5's context window and a Silver Beach water-safety question.">
 <style>
-:root{--or:#EC693A;--or-d:#B0401A;--pe:#FDEBDD;--pe2:#FFF4EC;--te:#1A9BA0;--nv:#002060;--ink:#2B2B2B;--gr:#6B7280;--ok:#2E8B57;--bad:#C0392B;--line:#E9DCD2}
+:root{--or:#EC693A;--or-d:#B0401A;--pe:#FDEBDD;--pe2:#FFF4EC;--te:#23908B;--te-d:#166B67;--pl:#5D2A3C;--nv:#002060;--ink:#2B2B2B;--gr:#6B7280;--ok:#2E8B57;--bad:#C0392B;--line:#E9DCD2}
 *{box-sizing:border-box}
 body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#FBF7F3}
 header{background:#fff;border-bottom:3px solid var(--or);padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -50,16 +50,11 @@ textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:8
 .search{display:flex;gap:8px;margin-bottom:18px}
 .search input{flex:1;padding:12px 16px;border:2px solid var(--nv);border-radius:24px;font:inherit;font-size:17px}
 .search button{border:0;background:var(--or-d);color:#fff;border-radius:24px;padding:0 20px;font:inherit;font-weight:700;cursor:pointer}
-.logo{font-family:"Century Gothic","Futura","Segoe UI",sans-serif;font-weight:600;font-size:32px;line-height:1.1;letter-spacing:-1.2px;margin-bottom:12px}
-.logo span:nth-child(1){color:#4285F4}
-.logo span:nth-child(2){color:#EA4335}
-.logo span:nth-child(3){color:#FBBC05}
-.logo span:nth-child(4){color:#4285F4}
-.logo span:nth-child(5){color:#34A853}
-.logo span:nth-child(6){color:#EA4335}
+.logo{font-family:"Century Gothic","Futura","Segoe UI",sans-serif;font-weight:600;font-size:32px;line-height:1.1;letter-spacing:-1.2px;margin-bottom:12px;color:var(--te)}
+.logo b{color:var(--pl);font-weight:600;margin-left:.22em}
 .res{padding:12px 0;border-bottom:1px solid #F0E8E2}
 .res .dom{font-size:13px;color:var(--gr)}
-.res a{font-size:19px;color:#1a0dab;text-decoration:none;cursor:pointer}
+.res a{font-size:19px;color:var(--te-d);text-decoration:none;cursor:pointer}
 .res a:hover{text-decoration:underline}
 .res p{margin:4px 0;font-size:15px;color:#4d5156}
 .res.lock{opacity:.4;pointer-events:none}
@@ -154,7 +149,7 @@ body.brief-open{overflow:hidden}
 .aiov-page:hover .aiov-page-t{text-decoration:underline}
 .aiov-page:focus-visible{outline:3px solid var(--nv);outline-offset:2px;border-radius:4px}
 .aiov-page-d{display:block;font-size:12px;color:#5A6470;margin-bottom:2px}
-.aiov-page-t{display:block;font-size:14.5px;line-height:1.35;color:#1a0dab}
+.aiov-page-t{display:block;font-size:14.5px;line-height:1.35;color:var(--te-d)}
 @media(prefers-reduced-motion:reduce){.aiov-more{transition:none}}
 /* ---------- Local blog look ---------- */
 .bl{background:#fff;font-family:Georgia,"Times New Roman",serif;color:#222}
@@ -228,7 +223,7 @@ body.brief-open{overflow:hidden}
 .bio-name{font-size:20px;font-weight:700;line-height:1.25;color:#242424}
 .bio-sub{font-size:14px;color:#6B6B6B;margin-top:2px}
 .md-art .bio-text,.bl .bio-text{font-family:inherit;font-size:15px;line-height:1.5;color:#242424;margin:10px 0 6px}
-.bio-link{font-size:14px;color:#1A0DAB;text-decoration:underline;word-break:break-all}
+.bio-link{font-size:14px;color:var(--te-d);text-decoration:underline;word-break:break-all}
 .md-follow{text-decoration:underline}.md-meta{color:#6B6B6B;font-size:14px;margin-top:2px}
 .md-bar{display:flex;gap:22px;align-items:center;border-top:1px solid #F2F2F2;border-bottom:1px solid #F2F2F2;margin:28px 0 30px;padding:6px 8px;color:#6B6B6B;font-size:14px}
 .md-bar span{display:flex;align-items:center;gap:6px}
@@ -329,7 +324,7 @@ body.brief-open{overflow:hidden}
       <span class="dots"><i></i><i></i><i></i></span>
       <button id="backBtn" title="Back to search results">◀ Results</button>
       <button id="missionsBtn" title="Choose a different mission">Missions</button>
-      <div class="url" id="url">goggle.example/search</div>
+      <div class="url" id="url">search.example/search</div>
     </div>
     <p class="blur-hint" id="blurHint" hidden>Dimmed text is optional — hover or tap it to read.</p>
     <div class="page" id="page"></div>
@@ -374,8 +369,8 @@ const ic = {
 
 const pages = {
 search(){
-  setUrl("goggle.example/search");
-  return `<div class="logo"><span>G</span><span>o</span><span>g</span><span>g</span><span>l</span><span>e</span></div>
+  setUrl("search.example/search");
+  return `<div class="logo">Search <b>Engine</b></div>
   <div class="search"><input id="qbox" value="${S.step<0?'':QUERY}" placeholder="Type your question…" aria-label="Search" onkeydown="if(event.key==='Enter')doSearch()">
   <button onclick="doSearch()">Search</button></div>
   <div id="results">${S.step<0?'<p class="small">Tip: type <b>'+QUERY+'</b> and press Search.</p>':results()}</div>`;
@@ -511,8 +506,8 @@ debrief(){return `<span class="tag">DEBRIEF</span><h2>What did SIFT reveal?</h2>
 /* ================= Mission 2 · Silver Beach ================= */
 const beachPages = {
 search(){
-  setUrl("goggle.example/search");
-  return `<div class="logo"><span>G</span><span>o</span><span>g</span><span>g</span><span>l</span><span>e</span></div>
+  setUrl("search.example/search");
+  return `<div class="logo">Search <b>Engine</b></div>
   <div class="search"><input id="qbox" value="${S.step<0?'':BEACH}" placeholder="Type your question…" aria-label="Search" onkeydown="if(event.key==='Enter')doSearch()">
   <button onclick="doSearch()">Search</button></div>
   <div id="results">${S.step<0?'<p class="small">Tip: type <b>'+BEACH+'</b> and press Search.</p>':beachResults()}</div>`;
@@ -691,9 +686,9 @@ const flushPages = ['medium','ibm','openai','chatlog','health','plan'];
 const gates = {gpt5:{ibm:2, openai:3}, beach:{health:2, plan:3}};
 
 function startPage(){
-  setUrl('goggle.example');
+  setUrl('search.example');
   return `<div class="start">
-   <div class="logo"><span>G</span><span>o</span><span>g</span><span>g</span><span>l</span><span>e</span></div>
+   <div class="logo">Search <b>Engine</b></div>
    <div class="search"><input placeholder="Search the simulated web" aria-label="Search" disabled><button disabled>Search</button></div>
   </div>`;
 }
