@@ -23,21 +23,23 @@ describe("QFT page", () => {
     }
   });
 
-  it("opens the step's clip from Panopto and closes on Escape", async () => {
+  it("plays a step's clip in place, and can close it again", async () => {
     const user = userEvent.setup();
     render(<QFT />);
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByTitle("Video: Design the QFocus")).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Play video: Design the QFocus" }));
 
-    const dialog = screen.getByRole("dialog", { name: "Video: Design the QFocus" });
-    const frame = dialog.querySelector("iframe");
-    expect(frame?.getAttribute("src")).toMatch(
+    const frame = screen.getByTitle("Video: Design the QFocus");
+    expect(frame.tagName).toBe("IFRAME");
+    expect(frame.getAttribute("src")).toMatch(
       /^https:\/\/vtc\.ap\.panopto\.com\/Panopto\/Pages\/Embed\.aspx\?id=4c113573-5cd1-43b7-bd9f-b5190032e89d/,
     );
-
-    await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Close video: Design the QFocus" }));
+    expect(screen.queryByTitle("Video: Design the QFocus")).toBeNull();
+    expect(screen.getByRole("button", { name: "Play video: Design the QFocus" })).toBeTruthy();
   });
 
   it("links every step reference to a real in-page target", () => {

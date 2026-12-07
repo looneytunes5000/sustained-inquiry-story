@@ -77,103 +77,85 @@ function Tip({ children }: { children: ReactNode }) {
   );
 }
 
-/** The step's clip. The reels are 9:16, but Panopto's player only lays out
- * properly at 16:9 — in a portrait frame it renders a postage stamp over a
- * black void — so the card stays portrait and the film opens over the page. */
+/** The step's clip. The poster is a portrait card in the step's right column,
+ * because that is where the reels sit in the reading. Panopto's player is
+ * fixed at 16:9, so playing cannot stay card-sized and still be legible: the
+ * figure spans the step's full width instead, and the reel is letterboxed. */
 function StepClip({ step }: { step: (typeof STEPS)[number] }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
+  const player = useRef<HTMLDivElement>(null);
+  const opened = useRef(false);
 
   useEffect(() => {
-    if (!open) return;
-    const overflow = document.body.style.overflow;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    closeButton.current?.focus();
-    return () => {
-      document.body.style.overflow = overflow;
-      window.removeEventListener("keydown", onKey);
-      trigger.current?.focus();
-    };
+    if (open) {
+      opened.current = true;
+      player.current?.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    if (opened.current) trigger.current?.focus();
   }, [open]);
 
   return (
-    <figure className="min-[900px]:sticky min-[900px]:top-20">
-      <button
-        ref={trigger}
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={`Play video: ${step.title}`}
-        className="group relative mx-auto block w-full max-w-[21rem] overflow-hidden rounded-xl bg-ink shadow-[0_18px_40px_-18px_rgba(35,36,43,0.45)] min-[900px]:max-w-[15rem] lg:max-w-[21rem]"
-      >
-        <img
-          src={assetUrl(`/qft/${step.slug}.jpg`)}
-          alt=""
-          aria-hidden="true"
-          className="aspect-[9/16] w-full object-cover"
-        />
-        <span className="absolute inset-0 grid place-items-center bg-ink/30 transition group-hover:bg-ink/20">
-          <span className="grid h-16 w-16 place-items-center rounded-full bg-white/95 text-ink shadow-lg transition group-hover:scale-105">
-            <Play size={26} className="ml-1" fill="currentColor" aria-hidden="true" />
-          </span>
-        </span>
-      </button>
-
-      <figcaption className="mx-auto mt-2 max-w-[21rem] text-sm text-ink-soft">
-        Step {step.number} · {step.title} — {step.duration}
-      </figcaption>
-
-      {open && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Video: ${step.title}`}
-          className="fixed inset-0 z-50 grid place-items-center bg-ink/85 p-4"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setOpen(false);
-          }}
-        >
-          <div className="w-full max-w-4xl">
-            <div className="mb-3 flex items-center justify-between gap-4 text-white">
-              <p className="font-display text-base font-semibold">
-                Step {step.number} · {step.title}
-              </p>
-              <div className="flex items-center gap-4">
-                <a
-                  href={`${PANOPTO}/Viewer.aspx?id=${step.panopto}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-sm text-white/80 underline underline-offset-4 hover:text-white"
-                >
-                  Open in Panopto
-                </a>
-                <button
-                  ref={closeButton}
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close video"
-                  className="grid h-9 w-9 place-items-center rounded-full bg-white/10 hover:bg-white/20"
-                >
-                  <X size={18} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-            <div className="aspect-video overflow-hidden rounded-xl bg-black">
-              <iframe
-                src={`${PANOPTO}/Embed.aspx?id=${step.panopto}&autoplay=true&offerviewer=true&showtitle=false&showbrand=false&captions=true`}
-                title={`Video: ${step.title}`}
-                className="h-full w-full"
-                allow="autoplay; fullscreen; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
+    <figure className={open ? "min-[900px]:col-span-2" : "min-[900px]:sticky min-[900px]:top-20"}>
+      {open ? (
+        <div ref={player} className="mx-auto w-full max-w-4xl">
+          <div className="aspect-video overflow-hidden rounded-xl bg-black shadow-[0_18px_40px_-18px_rgba(35,36,43,0.45)]">
+            <iframe
+              src={`${PANOPTO}/Embed.aspx?id=${step.panopto}&autoplay=true&offerviewer=true&showtitle=false&showbrand=false&captions=true`}
+              title={`Video: ${step.title}`}
+              className="h-full w-full"
+              allow="autoplay; fullscreen; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+          <div className="mt-2 flex items-center justify-between gap-4">
+            <a
+              href={`${PANOPTO}/Viewer.aspx?id=${step.panopto}`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm text-ink-soft underline underline-offset-4 hover:text-ink"
+            >
+              Open in Panopto
+            </a>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label={`Close video: ${step.title}`}
+              className="flex items-center gap-1 text-sm text-ink-soft hover:text-ink"
+            >
+              <X size={15} aria-hidden="true" />
+              Close
+            </button>
           </div>
         </div>
+      ) : (
+        <button
+          ref={trigger}
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={`Play video: ${step.title}`}
+          className="group relative mx-auto block w-full max-w-[21rem] overflow-hidden rounded-xl bg-ink shadow-[0_18px_40px_-18px_rgba(35,36,43,0.45)] min-[900px]:max-w-[15rem] lg:max-w-[21rem]"
+        >
+          <img
+            src={assetUrl(`/qft/${step.slug}.jpg`)}
+            alt=""
+            aria-hidden="true"
+            className="aspect-[9/16] w-full object-cover"
+          />
+          <span className="absolute inset-0 grid place-items-center bg-ink/30 transition group-hover:bg-ink/20">
+            <span className="grid h-16 w-16 place-items-center rounded-full bg-white/95 text-ink shadow-lg transition group-hover:scale-105">
+              <Play size={26} className="ml-1" fill="currentColor" aria-hidden="true" />
+            </span>
+          </span>
+        </button>
       )}
+
+      <figcaption
+        className={`mx-auto mt-2 text-sm text-ink-soft ${open ? "max-w-4xl" : "max-w-[21rem]"}`}
+      >
+        Step {step.number} · {step.title} — {step.duration}
+      </figcaption>
     </figure>
   );
 }
