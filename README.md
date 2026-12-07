@@ -36,6 +36,10 @@ api/         PHP 8 router (serves app/dist, byte-range media) — historical
 scene image, drop the new file over the same filename there and rebuild — never
 edit a `dist/`.
 
+`site/` is a committed copy of the standalone build for the self-hosted server,
+served at `/sustained-inquiry/`. After changing the site, run
+`cd standalone && npm run build:site` and commit `site/` again.
+
 ## Local development
 
 ```bash
@@ -52,6 +56,7 @@ cd standalone && npm run dev   # same pages under /sustained-inquiry-story/
 cd app && npm test            # Vitest + Testing Library
 cd app && npm run build       # tsc -b && vite build → app/dist
 cd standalone && npm run build                                  # → standalone/dist
+cd standalone && npm run build:site                             # → site/, base /sustained-inquiry/
 tools/php/php.exe -S 127.0.0.1:8090 api/router.php              # one-port demo
 ```
 
