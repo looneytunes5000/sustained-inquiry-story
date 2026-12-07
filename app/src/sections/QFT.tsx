@@ -79,32 +79,35 @@ function Tip({ children }: { children: ReactNode }) {
 
 /** The step's clip. The poster is a portrait card in the step's right column,
  * because that is where the reels sit in the reading. Panopto's player is
- * fixed at 16:9, so playing cannot stay card-sized and still be legible: the
- * figure spans the step's full width instead, and the reel is letterboxed. */
+ * fixed at 16:9 and letterboxes the portrait reel, so the player is cropped
+ * to the reel's frame: the iframe is widened until the film fills the card
+ * and the black side bars are scrolled out of view. */
+const CARD = "mx-auto w-full max-w-[21rem] min-[900px]:max-w-[15rem] lg:max-w-[21rem]";
+
 function StepClip({ step }: { step: (typeof STEPS)[number] }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const player = useRef<HTMLDivElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const opened = useRef(false);
 
   useEffect(() => {
     if (open) {
       opened.current = true;
-      player.current?.scrollIntoView({ block: "nearest" });
+      closeButton.current?.focus({ preventScroll: true });
       return;
     }
     if (opened.current) trigger.current?.focus();
   }, [open]);
 
   return (
-    <figure className={open ? "min-[900px]:col-span-2" : "min-[900px]:sticky min-[900px]:top-20"}>
+    <figure className="min-[900px]:sticky min-[900px]:top-20">
       {open ? (
-        <div ref={player} className="mx-auto w-full max-w-4xl">
-          <div className="aspect-video overflow-hidden rounded-xl bg-black shadow-[0_18px_40px_-18px_rgba(35,36,43,0.45)]">
+        <div className={CARD}>
+          <div className="relative aspect-[9/16] overflow-hidden rounded-xl bg-ink shadow-[0_18px_40px_-18px_rgba(35,36,43,0.45)]">
             <iframe
               src={`${PANOPTO}/Embed.aspx?id=${step.panopto}&autoplay=true&offerviewer=true&showtitle=false&showbrand=false&captions=true`}
               title={`Video: ${step.title}`}
-              className="h-full w-full"
+              className="absolute left-1/2 top-1/2 h-full w-[316.1%] -translate-x-1/2 -translate-y-1/2"
               allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
             />
@@ -119,6 +122,7 @@ function StepClip({ step }: { step: (typeof STEPS)[number] }) {
               Open in Panopto
             </a>
             <button
+              ref={closeButton}
               type="button"
               onClick={() => setOpen(false)}
               aria-label={`Close video: ${step.title}`}
@@ -135,7 +139,7 @@ function StepClip({ step }: { step: (typeof STEPS)[number] }) {
           type="button"
           onClick={() => setOpen(true)}
           aria-label={`Play video: ${step.title}`}
-          className="group relative mx-auto block w-full max-w-[21rem] overflow-hidden rounded-xl bg-ink shadow-[0_18px_40px_-18px_rgba(35,36,43,0.45)] min-[900px]:max-w-[15rem] lg:max-w-[21rem]"
+          className={`${CARD} group relative block overflow-hidden rounded-xl bg-ink shadow-[0_18px_40px_-18px_rgba(35,36,43,0.45)]`}
         >
           <img
             src={assetUrl(`/qft/${step.slug}.jpg`)}
@@ -151,9 +155,7 @@ function StepClip({ step }: { step: (typeof STEPS)[number] }) {
         </button>
       )}
 
-      <figcaption
-        className={`mx-auto mt-2 text-sm text-ink-soft ${open ? "max-w-4xl" : "max-w-[21rem]"}`}
-      >
+      <figcaption className={`${CARD} mt-2 text-sm text-ink-soft`}>
         Step {step.number} · {step.title} — {step.duration}
       </figcaption>
     </figure>
