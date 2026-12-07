@@ -37,9 +37,8 @@ scene image, drop the new file over the same filename there and rebuild — neve
 edit a `dist/`.
 
 `site/` is a committed copy of the standalone build for the self-hosted server,
-served at `/aiapplication/PBL_facilitation_series_w3/sustained_inquiry/`. After
-changing the site, run `cd standalone && npm run build:site` and commit `site/`
-again.
+served at `/aiapplication/PBL_facilitation_series_w3/`. After changing the site,
+run `cd standalone && npm run build:site` and commit `site/` again.
 
 ## Local development
 
@@ -63,7 +62,7 @@ cd standalone && npm run build:site                             # → site/, pro
 ## Deploy to the VTC server
 
 Upload the contents of `site/` to the folder served at
-`clt.vtc.edu.hk/aiapplication/PBL_facilitation_series_w3/sustained_inquiry/`.
+`clt.vtc.edu.hk/aiapplication/PBL_facilitation_series_w3/`.
 Everything is static — the four pages are real files (`index.html`,
 `story/index.html`, `qft/index.html`, `sift/index.html`, plus the self-contained
 `sift.html`), so only directory-index serving is required, no rewrite rules.

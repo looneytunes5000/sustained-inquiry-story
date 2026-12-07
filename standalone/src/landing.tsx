@@ -37,7 +37,7 @@ function Landing() {
     <main className="flex min-h-dvh flex-col bg-cream-deep">
       <header className="mx-auto w-full max-w-6xl px-5 pt-6 pb-6 sm:px-8 sm:pt-8 sm:pb-7">
         <h1 className="font-display text-2xl leading-tight tracking-[-0.01em] text-ink sm:text-3xl">
-          Sustained Inquiry
+          Ease the Way for Effective PBL Inquiry Process
         </h1>
         <p className="mt-1.5 text-sm text-ink-soft">
           Three activities, in this order. PBL Facilitation Series · Centre for

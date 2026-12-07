@@ -2,7 +2,7 @@
 # Product
 
 ## Platform
-Web. Static site, served from the committed `site/` build at `clt.vtc.edu.hk/aiapplication/PBL_facilitation_series_w3/sustained_inquiry/`.
+Web. Static site, served from the committed `site/` build at `clt.vtc.edu.hk/aiapplication/PBL_facilitation_series_w3/`.
 
 ## Stack
 React 19 + Vite 6 + TypeScript + Tailwind v4 (`app/`, `standalone/`); one self-contained HTML simulator (`sift.html`).
